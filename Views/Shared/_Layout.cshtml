@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Portal</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --nav-dark: #0f172a; 
+            --accent-cyan: #0ea5e9;
+            --glass-bg: rgba(255, 255, 255, 0.98);
+            --admin-accent: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Navbar Styling --- */
+        .navbar {
+            background-color: var(--nav-dark) !important;
+            padding: 0.8rem 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            letter-spacing: -0.025em;
+            color: #fff !important;
+            text-transform: uppercase;
+        }
+
+        .navbar-nav .nav-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7) !important;
+            padding: 10px 16px !important;
+            border-radius: 10px;
+            transition: all 0.2s ease-in-out;
+            margin: 0 2px;
+        }
+
+            .navbar-nav .nav-link:hover {
+                color: #fff !important;
+                background: rgba(255,255,255,0.08);
+            }
+
+        .nav-link.active {
+            color: var(--accent-cyan) !important;
+            background: rgba(14, 165, 233, 0.1) !important;
+        }
+
+        /* Admin specific link styling */
+        .admin-link:hover {
+            color: var(--admin-accent) !important;
+        }
+
+        /* --- Dropdowns --- */
+        .dropdown-menu {
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 12px;
+            padding: 0.75rem;
+            background: #ffffff;
+            margin-top: 10px;
+        }
+
+        .dropdown-item {
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            color: #475569;
+        }
+            .dropdown-item:hover {
+                background-color: #f1f5f9;
+                color: var(--accent-cyan);
+                padding-left: 1.25rem;
+            }
+
+        /* --- Layout Containers --- */
+        .main-wrapper {
+            margin-top: 40px;
+            margin-bottom: 60px;
+            max-width: 1400px;
+        }
+
+        .main-border {
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 2.5rem;
+            border-radius: 24px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            min-height: 75vh;
+        }
+
+        /* --- Animations --- */
+        .page-transition {
+            animation: fadeInPage 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+       @@keyframes fadeInPage {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .btn-auth {
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            transition: all 0.3s;
+        }
+
+            .btn-auth:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-xxl navbar-dark sticky-top">
+            <div class="container-fluid">
+              
+                <a class="navbar-brand me-4" asp-controller="Home" asp-action="Overview">
+                    <i class="fas fa-university me-2 text-info"></i> STUDENT<span class="text-info">EDU</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                   
+                    <ul class="navbar-nav me-auto">
+
+                       
+                        @if (Context.Session.GetString("AdminAuth") == "true")
+                        {
+                            <li class="nav-item"><a class="nav-link admin-link" asp-controller="Admin" asp-action="Dashboard"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link admin-link" asp-controller="Timetable" asp-action="Generate"><i class="fas fa-calendar-alt me-1"></i> Timetable</a></li>
+                            <li class="nav-item"><a class="nav-link admin-link" asp-controller="Fee" asp-action="Index"><i class="fas fa-hand-holding-usd me-1"></i> Fees</a></li>
+                            <li class="nav-item"><a class="nav-link admin-link" asp-controller="Excel" asp-action="Index"><i class="fas fa-upload me-1"></i> Excel</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle admin-link" href="#" data-bs-toggle="dropdown"><i class="fas fa-file-invoice me-1"></i> Marks</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Marks" asp-action="Index">Upload Marks</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Marks" asp-action="RankedList">Ranked List</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex justify-content-between align-items-center" asp-controller="Revaluation" asp-action="AdminIndex">
+                                    <span><i class="fas fa-poll me-1"></i> Revaluation</span>
+                                    @if (ViewBag.PendingCount > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger ms-2">@ViewBag.PendingCount</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link admin-link" asp-controller="Promotion" asp-action="Pendingapprovals">
+                                    <i class="fas fa-graduation-cap me-1"></i> Promotion
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link admin-link" asp-controller="Placement" asp-action="AdminIndex">
+                                    <i class="fas fa-building me-1"></i> Placements
+                                </a>
+                            </li>
+
+                        }
+
+                      
+
+                        @if (Context.Session.GetString("UserName") != null)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Students" asp-action="Dashboard"><i class="fas fa-columns me-1"></i> Dashboard</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-user-edit me-1"></i> Registration</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Students" asp-action="Index">Registered Students</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Index">Daily Attendance</a></li>
+                                    <li><a class="dropdown-item" asp-controller="WorkExperience" asp-action="Index">Work Experience</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="WorkExperience" asp-action="ExportAll">Export Data</a></li>
+                                   
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-book me-1"></i> Academic</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Academic" asp-action="Semester">Semesters</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Academic" asp-action="Subjects">Subjects</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Academic" asp-action="StudentAcademic">Academic Records</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Assignment" asp-action="AssignmentList">Assignments</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Exam" asp-action="Apply"><i class="fas fa-file-alt me-1"></i> Exams</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="HallTicket" asp-action="Index"><i class="fas fa-id-card me-1"></i> Hall Ticket</a></li>
+                            <li class="nav-item"><a class="nav-link text-warning" asp-controller="Backlog" asp-action="Apply"><i class="fas fa-exclamation-triangle me-1"></i> Backlogs</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Marks" asp-action="StudentMarks"><i class="fas fa-poll me-1"></i> Marks</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller=Revaluation" asp-action="Index"><i class="fas fa-poll me-1"></i>Apply Revaluation</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Promotion" asp-action="SemesterPromotion"><i class="fas fa-graduation-cap me-1"></i> Tution Fee </a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Placement" asp-action="Index">
+                                    <i class="fas fa-briefcase me-1"></i> Placements
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        @* NOT LOGGED IN *@
+                        @if (Context.Session.GetString("UserName") == null && Context.Session.GetString("AdminAuth") != "true")
+                        {
+                            <li class="nav-item me-2">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Login">
+                                    <i class="fas fa-user-shield me-1 text-info"></i> Admin
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-info btn-auth rounded-pill px-4 fw-bold shadow-sm text-white" asp-controller="Auth" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt me-1"></i> LOGIN/REGISTER      
+                                </a>
+                            </li>
+                        }
+
+                        @* ADMIN LOGGED IN *@
+                        @if (Context.Session.GetString("AdminAuth") == "true")
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-outline-danger btn-auth btn-sm rounded-pill px-4 fw-bold" asp-controller="Admin" asp-action="Logout">
+                                    <i class="fas fa-power-off me-1"></i> ADMIN LOGOUT
+                                </a>
+                            </li>
+                        }
+
+                        @* STUDENT LOGGED IN *@
+                        @if (Context.Session.GetString("UserName") != null)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-info fw-bold d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                                    <div class="bg-info rounded-circle me-2 d-flex align-items-center justify-content-center text-white" style="width:30px; height:30px; font-size: 0.7rem;">
+                                        @(Context.Session.GetString("UserName").Substring(0, 1).ToUpper())
+                                    </div>
+                                    @Context.Session.GetString("UserName")
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                                    <li class="px-3 py-2 small text-muted border-bottom">Student Account</li>
+                                    <li><a class="dropdown-item text-danger mt-2" asp-controller="Auth" asp-action="Logout"><i class="fas fa-power-off me-2"></i> Logout</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container main-wrapper">
+        <main role="main" class="main-border page-transition">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

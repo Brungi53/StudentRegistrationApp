@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "Portal Information & Security";
+}
+
+<style>
+    .info-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: white;
+        border-radius: 30px;
+        padding: 60px 40px;
+        margin-bottom: 50px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .security-badge {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .feature-icon-large {
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        padding: 20px;
+        border-radius: 20px;
+        background: #f8fafc;
+        color: #1e3a8a;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .timeline-item {
+        padding: 20px;
+        border-left: 3px solid #3b82f6;
+        background: white;
+        margin-bottom: 20px;
+        border-radius: 0 15px 15px 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="info-header shadow-lg animate-up">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h6 class="text-uppercase fw-bold ls-2 opacity-75">Institutional Transparency</h6>
+                <h1 class="display-3 fw-black mb-4">A Student Academic Ecosystem</h1>
+                <p class="lead opacity-90 mb-4">
+                    StudentEdu is more than a registration tool; it is a high-security infrastructure designed to protect student integrity,
+                    track academic progress with precision, and automate complex administrative workflows.
+                </p>
+                <div class="stats-grid">
+                    <div class="security-badge">
+                        <h4 class="fw-bold mb-0">AES-256</h4>
+                        <small>Data Encryption</small>
+                    </div>
+                    <div class="security-badge">
+                        <h4 class="fw-bold mb-0">Real-Time</h4>
+                        <small>Attendance Sync</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <img src="~/images/modern-college-building-flat-design-vector-a.jpg" class="img-fluid rounded-5 shadow-lg border border-4 border-white-50" alt="Campus">
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-5 align-items-center mb-5 pb-5">
+        <div class="col-lg-6">
+
+            <div class="img-hover-zoom rounded-5 shadow-sm mt-4">
+                <img src="~/images/student-virtual-classroom-using-smart-interactive-board-attendance-e-learning-online-education-concept-horizontal-copy-space-288624331.webp" class="img-fluid" alt="Attendance Dashboard">
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="feature-icon-large shadow-sm"><i class="fas fa-calendar-check"></i></div>
+            <h2 class="fw-black mb-4">Precision Attendance Tracking</h2>
+            <p class="text-muted mb-4">
+                Our system eliminates manual errors by providing a digitized attendance ledger.
+                Students can monitor their presence percentage in real-time, ensuring they stay
+                compliant with university regulations.
+            </p>
+            <div class="timeline-item">
+                <h6 class="fw-bold">Automatic Eligibility Check</h6>
+                <p class="small mb-0">The system automatically prevents exam hall-ticket generation if a student's attendance falls below 75%.</p>
+            </div>
+            <div class="timeline-item">
+                <h6 class="fw-bold">Daily Logs</h6>
+                <p class="small mb-0">Admins upload daily attendance sheets which are instantly reflected in the student's mobile dashboard.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-dark text-white rounded-5 p-5 mb-5 shadow-2xl">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-7">
+                <h2 class="fw-black text-info mb-4">Military-Grade Data Security</h2>
+                <p class="opacity-75 mb-5">
+                    We prioritize the safety of student records. From personal contact information to academic marks,
+                    every byte of data is protected by multi-layered security protocols.
+                </p>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h5 class="fw-bold"><i class="fas fa-user-lock me-2 text-info"></i> Protected Identity</h5>
+                        <p class="small opacity-75">User accounts are verified via Email OTP and protected by hashed password storage.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="fw-bold"><i class="fas fa-database me-2 text-info"></i> Secure Database</h5>
+                        <p class="small opacity-75">Our SQL architecture ensures that your academic records cannot be altered without admin audit logs.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="fw-bold"><i class="fas fa-file-shield me-2 text-info"></i> Anti-Fraud Hall Tickets</h5>
+                        <p class="small opacity-75">Hall tickets are generated with unique identifiers and verification codes to prevent duplication.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="fw-bold"><i class="fas fa-history me-2 text-info"></i> Session Tracking</h5>
+                        <p class="small opacity-75">Active session monitoring ensures that your account remains logged in only on authorized devices.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+
+                <div class="p-4 bg-secondary bg-opacity-10 rounded-5 border border-secondary">
+                    <img src="~/images/images (6) Security.jpg" class="img-fluid" alt="Security Layers">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row py-5 text-center">
+        <div class="col-12 mb-5">
+            <h2 class="fw-black">The Verification Lifecycle</h2>
+            <p class="text-muted">How we ensure your marks and records are 100% official.</p>
+        </div>
+
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <i class="fas fa-user-plus text-primary fs-1 mb-3"></i>
+                <h5 class="fw-bold">1. Entry & Verify</h5>
+                <p class="small text-muted">Students register their details which are cross-checked against the official university intake list.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <i class="fas fa-tasks text-warning fs-1 mb-3"></i>
+                <h5 class="fw-bold">2. Continuous Audit</h5>
+                <p class="small text-muted">Admins verify fee payments and attendance records before granting access to exam modules.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <i class="fas fa-award text-success fs-1 mb-3"></i>
+                <h5 class="fw-bold">3. Result Integrity</h5>
+                <p class="small text-muted">Marks uploaded via Excel are locked once published, providing a tamper-proof digital marksheet.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-primary text-white p-5 rounded-5 mt-5 d-flex flex-column flex-md-row justify-content-between align-items-center shadow-lg">
+        <div>
+            <h3 class="fw-bold">Looking for specific documentation?</h3>
+            <p class="mb-0 opacity-75">Contact our administration office or visit the portal help desk.</p>
+        </div>
+        <div class="mt-4 mt-md-0">
+            <a href="mailto:support@studentedu.com" class="btn btn-light btn-lg rounded-pill px-5 fw-bold"><i class="fas fa-envelope me-2"></i>Contact Support</a>
+        </div>
+    </div>
+</div>

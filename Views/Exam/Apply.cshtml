@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Apply Exam";
+    var studentList = ViewBag.StudentList as IEnumerable<dynamic>;
+    var subjects = ViewBag.SubjectList as IEnumerable<dynamic>;
+}
+
+<div class="card-body p-4">
+    <div class="mb-4">
+        <label class="form-label fw-bold">Select Student</label>
+        <select id="studentSelect" class="form-select" onchange="window.location.href='/Exam/Apply?id=' + this.value">
+            <option value="">Select Student</option>
+            @if (studentList != null)
+            {
+                foreach (var item in studentList)
+                {
+                    <option value="@item.Id" selected="@(ViewBag.SelectedStudentId != null && (int)ViewBag.SelectedStudentId == (int)item.Id ? "selected" : null)">
+                        @item.FullName
+                    </option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Semester</th>
+                    <th>Subject Details</th>
+                    <th class="text-end" style="width: 150px;">Amount</th>
+                    <th class="text-center" style="width: 120px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (subjects != null && subjects.Any())
+                {
+                    foreach (var sub in subjects)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">@sub.SemesterName</td>
+                            <td class="ps-3">@sub.SubjectName</td>
+                            <td class="text-end">₹@sub.Amount.ToString("N2")</td>
+                            <td class="text-center">
+                                @* UPDATED: Checking for Numeric Status 1 (Paid) *@
+                                @if (sub.Status == 1)
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success px-3">
+                                        <i class="bi bi-check-all"></i> Paid
+                                    </span>
+                                }
+                                @* UPDATED: Checking for Numeric Status 2 (Unpaid) *@
+                                else if (sub.Status == 2)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger px-3">
+                                        <i class="bi bi-clock-history"></i> Unpaid
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">No records found for the selected student.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <td colspan="2" class="text-end fw-bold">Total Payable (Unpaid Only):</td>
+                    <td class="text-end fw-bold text-primary fs-5">₹@(ViewBag.TotalAmount?.ToString("N2") ?? "0.00")</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="mt-3">
+        <button onclick="saveTotal()" class="btn btn-success w-100 py-2 rounded-pill shadow">
+            Apply Exam Fee
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function saveTotal() {
+            const studentId = '@(ViewBag.SelectedStudentId ?? 0)';
+            // Ensure total is parsed correctly as a number
+            const total = parseFloat('@(ViewBag.TotalAmount ?? 0)');
+            const unpaidIds = '@(ViewBag.UnpaidIds ?? "")';
+            const hasSubjects = @(subjects != null && subjects.Any() ? "true" : "false");
+
+            if (studentId == '0' || studentId == '') {
+                Swal.fire('Warning', 'Please select a student first.', 'warning');
+                return;
+            }
+
+            if (!hasSubjects) {
+                Swal.fire({
+                    title: 'Missing Details',
+                    text: 'This student has no academic records or subjects assigned.',
+                    icon: 'error',
+                    confirmButtonText: 'Understood'
+                });
+                return;
+            }
+
+            // If total is 0, it means all subjects filtered in the controller had Status 1 (Paid)
+            if (total <= 0 && hasSubjects) {
+                Swal.fire('Info', 'All subjects for this student are already paid.', 'info');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Confirm Application',
+                text: `Total Amount to Pay: ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754',
+                confirmButtonText: 'Yes, Confirm'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post('/Exam/ConfirmApplication', {
+                        totalAmount: total,
+                        studentId: studentId,
+                        newPaidIds: unpaidIds
+                    }, function(res) {
+                        if (res.success) {
+                            Swal.fire('Success', 'Application Submitted!', 'success')
+                                .then(() => window.location.reload());
+                        } else {
+                            Swal.fire('Error', res.message || 'Submission failed', 'error');
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

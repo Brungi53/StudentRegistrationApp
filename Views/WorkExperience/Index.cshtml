@@ -1,0 +1,105 @@
+﻿@model StudentRegistrationApp.Models.WorkExperienceVM
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Work Experience for <span class="text-primary">@Model.StudentName</span></h2>
+        <a asp-controller="Students" asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div class="card shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="StudentId" />
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Company Name</label>
+                        <input asp-for="NewExperience.Company" class="form-control" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Role / Position</label>
+                        <input asp-for="NewExperience.Position" class="form-control" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Start Date</label>
+                        <input asp-for="NewExperience.StartDate" type="date" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">End Date</label>
+                        <input asp-for="NewExperience.EndDate" type="date" class="form-control" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary px-4">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm" style="border-radius: 12px; overflow: hidden;">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Experience Log</h5>
+
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped mb-0" id="workTable">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>From</th>
+                        <th>To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.WorkExperiences != null && Model.WorkExperiences.Any())
+                    {
+                        @foreach (var work in Model.WorkExperiences)
+                        {
+                            <tr>
+                                <td>@work.Company</td>
+                                <td>@work.Position</td>
+                                <td>@work.StartDate.ToString("dd/MMM/yyyy")</td>
+                                <td>@(work.EndDate.HasValue? work.EndDate.Value.ToString("dd/MMM/yyyy") : "Present")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-3">No experience found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    function exportToExcel() {
+        var wb = XLSX.utils.book_new();
+
+        var ws_data = [
+            ["Work Experience Report"],
+            ["Student Name:", "@Model.StudentName"],
+            []
+
+
+        var ws = XLSX.utils.aoa_to_sheet(ws_data);
+
+        var table = document.getElementById("workTable");
+
+        XLSX.utils.sheet_add_dom(ws, table, { origin: -1 });
+
+
+        XLSX.utils.book_append_sheet(wb, ws, "Experience Log");
+
+
+        var studentName = "@Model.StudentName".replace(/\s+/g, '_');
+        var fileName = studentName + "_Report.xlsx";
+
+
+        XLSX.writeFile(wb, fileName);
+    }
+
+</script>
+

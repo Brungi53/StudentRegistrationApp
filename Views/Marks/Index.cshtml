@@ -1,0 +1,99 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Admin - Student Marks List";
+    var sortedModel = Model.OrderBy(r => r.StudentName).ToList();
+    int slNo = 1;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary fw-bold">Manage Student Marks</h2>
+    <div>
+        <a asp-action="DownloadTemplate" class="btn btn-outline-primary me-2">
+            <i class="fas fa-download me-2"></i> Download Template
+        </a>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="fas fa-file-excel me-2"></i> Upload Excel
+        </button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Sl.No</th>
+                    <th>Student Name</th>
+                    <th>Hall Ticket</th>
+                    <th>Semester</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in sortedModel)
+                {
+                    
+                    string[] subjects = record.Subject?.ToString().Split(',') ?? new string[0];
+                    string[] marks = record.Marks?.ToString().Split(',') ?? new string[0];
+
+                    
+                    int rowCount = Math.Max(subjects.Length, 1);
+
+                    for (int i = 0; i < rowCount; i++)
+                    {
+                       
+                        string currentMarkStr = (marks.Length > i) ? marks[i].Trim() : "0";
+                        int currentMark = 0;
+                        int.TryParse(currentMarkStr, out currentMark);
+
+                        bool isPass = currentMark >= 38;
+
+                        <tr class="text-center align-middle">
+                            @if (i == 0)
+                            {
+                               
+                                <td rowspan="@rowCount">@(slNo++)</td>
+                                <td rowspan="@rowCount" class="fw-bold">@record.StudentName</td>
+                                <td rowspan="@rowCount">@record.HallTicket</td>
+                                <td rowspan="@rowCount">@(record.Semester ?? "N/A")</td>
+                            }
+
+                           
+                            <td class="text-start ps-3">@(subjects.Length > i ? subjects[i].Trim() : "N/A")</td>
+                            <td class="fw-bold">@currentMarkStr</td>
+                            <td>
+                                @if (isPass)
+                                {
+                                    <span class="text-success fw-bold"><i class="fas fa-check me-1"></i>PASS</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold"><i class="fas fa-times me-1"></i>FAIL</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form asp-action="UploadMarksExcel" method="post" enctype="multipart/form-data" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Marks via Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="file" name="MarksFile" class="form-control" required />
+                <p class="text-muted mt-2 small">Format: HallTicket, Semester (comma separated, Subject (comma separated), Marks (comma separated)</p>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Upload Now</button>
+            </div>
+        </form>
+    </div>
+</div> 

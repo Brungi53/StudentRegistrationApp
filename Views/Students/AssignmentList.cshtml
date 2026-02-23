@@ -1,0 +1,162 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>
+
+@{
+    ViewData["Title"] = "Assignment Dashboard";
+    var uploadedId = TempData["UploadedStudentId"];
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="fas fa-cloud-upload-alt me-2"></i>Assignment Portal</h3>
+                </div>
+                <div class="card-body p-5">
+                    
+                    <form asp-action="AssignmentUpload" method="post" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold h5">1. Select Student</label>
+                            <select id="studentDropdown" name="studentId" class="form-select form-select-lg" required onchange="handleSelection(this.value)">
+                                <option value="" data-exists="false">-- Select Student --</option>
+                                @foreach (var s in (IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>)ViewBag.Students)
+                                {
+                                    bool hasFile = !string.IsNullOrEmpty(s.AssignmentPath);
+                                    <option value="@s.Id" data-exists="@hasFile.ToString().ToLower()" selected="@(uploadedId?.ToString() == s.Id.ToString() ? "selected" : null)">
+                                        @s.FirstName @s.LastName @(hasFile ? " (File Exists)" : "")
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div id="uploadFields">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold h5">2. Choose File</label>
+                                <input type="file" name="assignmentFile" class="form-control form-control-lg" accept=".png,.jpg,.jpeg" required />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm py-3 mt-3">UPLOAD NOW</button>
+                        </div>
+
+                        <div id="existsWarning" class="alert alert-success text-center mt-3" style="display:none;">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Assignment Status: Uploaded</strong>
+                        </div>
+                    </form>
+
+               
+                    <hr class="my-5" id="divider" style="display:none;">
+
+                    
+                    <div id="historySection" style="display:none;">
+                        <h5 class="mb-3 text-center fw-bold">Assignment Details</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Current Status</th>
+                                        <th>Document Preview</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr id="row-@item.Id" class="student-row" style="display:none;">
+                                            <td class="fw-bold h5">@item.FirstName @item.LastName</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(item.AssignmentPath))
+                                                {
+                                                    <span class="badge bg-success fs-6 px-3 py-2">ALREADY EXISTS</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary fs-6 px-3 py-2">PENDING</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(item.AssignmentPath))
+                                                {
+                                                    <a href="~/uploads/assignments/@item.AssignmentPath" target="_blank">
+                                                        <img src="~/uploads/assignments/@item.AssignmentPath" style="width:120px; border-radius:8px; border:3px solid #eee;" />
+                                                    </a>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                @if (!string.IsNullOrEmpty(item.AssignmentPath))
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger" onclick="confirmDelete(@item.Id)">
+                                                        <i class="fas fa-trash-alt"></i> Delete
+                                                    </button>
+                                                    <form id="delete-form-@item.Id" asp-action="DeleteAssignment" method="post" style="display:none;">
+                                                        <input type="hidden" name="studentId" value="@item.Id" />
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function handleSelection(studentId) {
+            const dropdown = document.getElementById('studentDropdown');
+            const selectedOption = dropdown.options[dropdown.selectedIndex];
+            const fileExists = selectedOption.getAttribute('data-exists') === 'true';
+
+            const section = document.getElementById('historySection');
+            const divider = document.getElementById('divider');
+            const rows = document.querySelectorAll('.student-row');
+            const uploadFields = document.getElementById('uploadFields');
+            const existsWarning = document.getElementById('existsWarning');
+
+            
+            section.style.display = studentId ? 'block' : 'none';
+            divider.style.display = studentId ? 'block' : 'none';
+            rows.forEach(r => r.style.display = 'none');
+
+            if (studentId) {
+                const targetRow = document.getElementById('row-' + studentId);
+                if(targetRow) targetRow.style.display = '';
+            }
+
+         
+            if (fileExists) {
+                uploadFields.style.display = 'none';
+                existsWarning.style.display = 'block';
+            } else {
+                uploadFields.style.display = 'block';
+                existsWarning.style.display = 'none';
+            }
+        }
+
+        
+        window.onload = function() {
+            const dropdown = document.getElementById('studentDropdown');
+            if (dropdown.value !== "") {
+                handleSelection(dropdown.value);
+            }
+        };
+
+        function confirmDelete(id) {
+            Swal.fire({
+                title: 'Remove Assignment?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Yes, Delete'
+            }).then((result) => {
+                if (result.isConfirmed) document.getElementById('delete-form-' + id).submit();
+            });
+        }
+    </script>
+}

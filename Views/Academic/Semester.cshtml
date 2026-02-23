@@ -1,0 +1,150 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.Semester>
+@{
+    ViewData["Title"] = "Semester Management";
+}
+
+<div class="container mt-4">
+    @* Hidden inputs to capture TempData for SweetAlert pops *@
+    @if (TempData["Error"] != null)
+    {
+        <input type="hidden" id="errorMsg" value="@TempData["Error"]" />
+    }
+    @if (TempData["Success"] != null)
+    {
+        <input type="hidden" id="successMsg" value="@TempData["Success"]" />
+    }
+
+    <div class="card shadow-sm p-4">
+        <h2 class="text-center mb-4 text-primary fw-bold">Semester Management</h2>
+
+        <form asp-action="AddSemester" method="post" class="mb-4">
+            <div class="input-group shadow-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-calendar-plus"></i></span>
+                <input type="text" name="SemesterName" class="form-control" placeholder="Enter Semester Name (e.g. Semester 1)" required />
+                <button type="submit" class="btn btn-success px-4 fw-bold">Add Semester</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 10%" class="text-center">SL</th>
+                        <th>Semester Name</th>
+                        <th class="text-center" style="width: 25%">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        // Sort by ID to ensure it follows the order of creation (Ascending)
+                        var sortedList = Model.OrderBy(x => x.Id).ToList();
+                        int slNo = 1;
+                    }
+                    @foreach (var item in sortedList)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold text-muted">@slNo</td>
+                            <td class="fw-semibold">@item.SemesterName</td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            onclick="openEditModal('@item.Id', '@item.SemesterName')">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
+                                    @* Custom Confirm Delete Function *@
+                                    <a href="javascript:void(0)"
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="confirmDelete('@Url.Action("DeleteSemester", new { id = item.Id })')">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        slNo++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="EditSemester" method="post" id="editSemesterForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit Semester</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" name="Id" id="editSemesterId" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">Semester Name</label>
+                        <input type="text" name="SemesterName" id="editSemesterName" class="form-control form-control-lg" required />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Update Semester</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // 1. Check for Success/Error messages on page load (after redirect)
+            const success = document.getElementById('successMsg')?.value;
+            const error = document.getElementById('errorMsg')?.value;
+
+            if (success) {
+                Swal.fire({ icon: 'success', title: 'Success!', text: success, timer: 2500, showConfirmButton: false });
+            }
+            if (error) {
+                Swal.fire({ icon: 'error', title: 'Error', text: error });
+            }
+        });
+
+        // 2. Beautiful Confirmation Popup before deleting
+        function confirmDelete(url) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This record will be permanently deleted!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            })
+        }
+
+        // 3. Edit Modal logic
+        let originalSemesterName = "";
+        function openEditModal(id, name) {
+            originalSemesterName = name;
+            document.getElementById('editSemesterId').value = id;
+            document.getElementById('editSemesterName').value = name;
+
+            const modalElement = document.getElementById('editModal');
+            const modalInstance = new bootstrap.Modal(modalElement);
+            modalInstance.show();
+        }
+
+        // 4. Prevent update if no text was changed
+        document.getElementById('editSemesterForm').onsubmit = function (e) {
+            const newName = document.getElementById('editSemesterName').value.trim();
+            if (newName === originalSemesterName) {
+                e.preventDefault();
+                Swal.fire({ icon: 'info', title: 'No Changes', text: 'The semester name remains the same.' });
+                return false;
+            }
+        };
+    </script>
+}

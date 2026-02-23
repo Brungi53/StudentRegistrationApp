@@ -1,0 +1,254 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 90%;
+}
+
+body {
+  margin-bottom: 50px;
+}
+
+/* Keyframe for Sliding from Left */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Keyframe for Sliding from Right */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-left {
+    animation: slideInLeft 1s ease-out forwards;
+}
+
+.animate-right {
+    animation: slideInRight 1.2s ease-out forwards;
+}
+
+.about-img-wrapper {
+    position: relative;
+}
+
+.experience-badge {
+    position: absolute;
+    /* Adjusted position: moved down from 50% to 75% */
+    top: 25%;
+    /* Pulled closer to the image edge */
+    right: 5px;
+    transform: translateY(-50%);
+    background: #0d6efd;
+    color: white;
+    /* Reduced padding to make it smaller */
+    padding: 10px 15px;
+    border-radius: 8px;
+    text-align: center;
+    z-index: 5;
+    /* Reduced min-width */
+    min-width: 90px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    /* Faster bounce for a smaller element */
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(-50%); /* Keep the centering transform */
+    }
+
+    50% {
+        transform: translateY(-60%); /* Slight upward movement */
+    }
+
+}
+
+.experience-badge {
+    position: absolute;
+    top: 50%;
+    right: -20px; /* Pulls it slightly off the edge of the image */
+    transform: translateY(-50%);
+    background: #0d6efd;
+    color: white;
+    padding: 20px 20px;
+    border-radius: 12px;
+    text-align: center;
+    z-index: 5;
+    min-width: 120px;
+}
+
+.watermark-text {
+    font-size: 0.9rem;
+    color: black; /* Light grey/transparent effect */
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 300;
+    pointer-events: none; /* User can't click/interfere with it */
+    user-select: none; /* Prevents highlighting the text */
+}
+/* Container height fix to keep it centered */
+.about-section {
+    min-height: 90vh;
+    padding-top: 80px;
+}
+
+/* Rounded image style */
+.main-about-img {
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.about-img-wrapper:hover .main-about-img {
+    transform: scale(1.02);
+}
+
+/* Soft background for the "About Us" label */
+.bg-primary-soft {
+    background-color: rgba(13, 110, 253, 0.1);
+}
+
+/* Enhanced Feature Cards */
+.feature-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        background: #f8f9ff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+
+/* Watermark adjustments */
+.watermark-text {
+    font-size: 0.8rem;
+    color: #999;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+.watermark-inline p {
+    /* Black with 40% transparency */
+    color: rgba(0, 0, 0, 0.4);
+    font-weight: 700;
+    letter-spacing: 2px;
+    /* Optional: Slight text-shadow for a "pressed" effect */
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.5);
+    user-select: none; /* Prevents users from highlighting it */
+    pointer-events: none; /* Makes it non-interactive */
+}
+
+/* Fixes the page height so it doesn't drag down */
+.about-page-wrapper {
+    min-height: calc(100vh - 70px); /* Subtracts Navbar height */
+    overflow: hidden;
+    background: #ffffff;
+}
+
+/* Modern Badge Styling */
+.experience-badge-modern {
+    position: absolute;
+    bottom: 10%;
+    right: -20px;
+    background: #0d6efd;
+    color: white;
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    z-index: 10;
+    min-width: 140px;
+    border: 5px solid white;
+}
+
+/* Card Improvements */
+.info-card {
+    background: #f8fafc;
+    transition: all 0.3s ease;
+}
+
+    .info-card:hover {
+        background: #ffffff;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08) !important;
+    }
+
+.icon-circle {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.2rem;
+}
+
+/* Background soft color for the "ABOUT US" tag */
+.bg-soft-primary {
+    background-color: rgba(13, 110, 253, 0.1);
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+/* Hover effects for buttons */
+.hover-up:hover {
+    transform: translateY(-3px);
+}
+
+/* Typography fix */
+.fw-black {
+    font-weight: 900;
+    color: #1e293b;
+}
+
+.ls-2 {
+    letter-spacing: 2px;
+    opacity: 0.5;
+}
+/* Fix Sidebar Height and Alignment */
+.auth-sidebar {
+    min-height: 100%; /* Ensures blue background covers the full height */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ensure images fit perfectly without breaking layout */
+.portal-img {
+    max-height: 280px;
+    width: 100%;
+    object-fit: contain; /* Using 'contain' for cartoons prevents cropping important parts */
+    background: rgba(255, 255, 255, 0.1); /* Adds a subtle backing to the illustration */
+    padding: 10px;
+}
+
+/* Optional: Smooth transition for the slider */
+.carousel-fade .carousel-item {
+    transition-duration: 0.8s;
+}

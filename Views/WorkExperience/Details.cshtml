@@ -1,0 +1,32 @@
+﻿
+<div class="col-12 mt-4">
+    <h5>Work Experience</h5>
+    @if (Model.WorkExperiences != null && Model.WorkExperiences.Any())
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Company</th>
+                    <th>Position</th>
+                    <th>From</th>
+                    <th>To</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var work in Model.WorkExperiences)
+                {
+                    <tr>
+                        <td>@work.Company</td>
+                        <td>@work.Position</td>
+                        <td>@work.StartDate.ToString("dd/MM/yyyy")</td>
+                        <td>@(work.EndDate.HasValue? work.EndDate.Value.ToString("dd/MM/yyyy") : "Present")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">No work experience found for this student.</div>
+    }
+</div>

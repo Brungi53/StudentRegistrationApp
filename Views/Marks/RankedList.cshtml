@@ -1,0 +1,103 @@
+﻿@model IEnumerable<dynamic>
+@{
+    int slNo = 1;
+}
+
+<div class="container mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Ranked Performance List</h5>
+            <form method="get" class="d-flex gap-2">
+                <select name="semesterId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- All Semesters --</option>
+                    @foreach (var sem in ViewBag.Semesters)
+                    {
+                        <option value="@sem.Id" selected="@(ViewBag.SelectedSem?.ToString() == sem.Id.ToString())">@sem.SemesterName</option>
+                    }
+                </select>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Rank</th>
+                        <th>Sl.No</th>
+                        <th>Student Name</th>
+                        <th>Hall Ticket</th>
+                        <th>Semester</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                       
+                        string[] subjects = item.Subjects?.ToString().Split(',') ?? new string[0];
+                        string[] marks = item.RawMarksString?.ToString().Split(',') ?? new string[0];
+
+                        int rowCount = Math.Max(subjects.Length, 1);
+
+                        for (int i = 0; i < rowCount; i++)
+                        {
+                            string currentMarkStr = (marks.Length > i) ? marks[i].Trim() : "0";
+                            int.TryParse(currentMarkStr, out int currentMark);
+                            bool isSubjectPass = currentMark >= 38;
+
+                            <tr class="text-center @(item.Rank == 1 && i == 0 ? "table-warning" : "")">
+                                @if (i == 0)
+                                {
+                                    <td rowspan="@rowCount" class="fw-bold align-middle">
+                                        @if (item.Rank == 1)
+                                        {
+                                            <span>🥇</span>
+                                        }
+                                        else if (item.Rank == 2)
+                                        {
+
+                                            <span>🥈</span>
+                                        }
+                                        else if (item.Rank == 3)
+                                        {
+
+                                            <span>🥉</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge rounded-pill bg-dark">#@item.Rank</span>
+                                        }
+                                    </td>
+                                    <td rowspan="@rowCount" class="align-middle">@(slNo++)</td>
+                                    <td rowspan="@rowCount" class="fw-bold text-start align-middle">@item.StudentName</td>
+                                    <td rowspan="@rowCount" class="align-middle">@item.HallTicket</td>
+                                    <td rowspan="@rowCount" class="align-middle">@item.SemesterName</td>
+                                }
+
+                                <td class="text-start ps-3" style="font-size: 0.85rem;">
+                                    @(subjects.Length > i ? subjects[i].Trim() : "N/A")
+                                </td>
+                                <td class="fw-bold @(isSubjectPass ? "text-success" : "text-danger")">
+                                    @currentMarkStr
+                                </td>
+
+                                @if (i == 0)
+                                {
+                                    <td rowspan="@rowCount" class="fw-bold text-primary align-middle">@item.TotalMarks</td>
+                                    <td rowspan="@rowCount" class="align-middle">
+                                        <span class="badge @(item.ResultStatus == "Pass" ? "bg-success" : "bg-danger")">
+                                            @item.ResultStatus.ToUpper()
+                                        </span>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

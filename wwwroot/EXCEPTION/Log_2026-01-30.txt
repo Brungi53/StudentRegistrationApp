@@ -1,0 +1,12 @@
+
+-----------------------------------------------------------
+Timestamp: 30-01-2026 15:37:34
+Message  : Unauthorized file upload attempt: photo-1529778873920-4da4926a72c2.avif. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile)
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 30-01-2026 15:37:43
+Message  : Unauthorized file upload attempt: hiking_dog_mountain.avif. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile)
+-----------------------------------------------------------

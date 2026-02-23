@@ -1,0 +1,337 @@
+﻿@model StudentRegistrationApp.Models.StudentRegistrationModel
+
+@{
+    ViewData["Title"] = "Register Student";
+}
+
+<style>
+    :root {
+        --primary-indigo: #4f46e5;
+        --soft-bg: #f8fafc;
+        --border-color: #e2e8f0;
+        --dark-slate: #1e293b;
+    }
+
+    body {
+        background-color: var(--soft-bg);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin-top: 30px;
+        margin-bottom: 50px;
+        border: 1px solid var(--border-color);
+    }
+
+    .section-header {
+        border-bottom: 2px solid var(--soft-bg);
+        margin-bottom: 25px;
+        padding-bottom: 10px;
+        color: var(--dark-slate);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-header i {
+            margin-right: 10px;
+            color: var(--primary-indigo);
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #475569;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 1.5px solid var(--border-color);
+        padding: 10px 15px;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-indigo);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+
+    .table-modern {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+        .table-modern thead {
+            background-color: #dee2e6);
+            color: white;
+        }
+
+    .btn-add-edu {
+        background-color: #10b981;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 20px;
+        font-weight: 600;
+        transition: transform 0.2s;
+    }
+
+        .btn-add-edu:hover {
+            background-color: #059669;
+            transform: scale(1.02);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 40px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+</style>
+
+<div class="container">
+    <div class="form-container">
+        <h2 class="text-center mb-5 fw-bold" style="color: var(--dark-slate);">
+            <u>  Student Registration Form</u>
+        </h2>
+
+        <form asp-action="Create" method="post" id="studentForm">
+            @Html.AntiForgeryToken()
+
+            <div class="section-header">
+                <i class="fas fa-user-circle"></i> Personal Information
+            </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="FirstName" class="form-label">First Name</label>
+                    <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MiddleName" class="form-label">Middle Name</label>
+                    <input asp-for="MiddleName" class="form-control" placeholder="Optional" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="LastName" class="form-label">Last Name</label>
+                    <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label">Date of Birth</label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" id="dob" onchange="calculateAge()" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Calculated Age</label>
+                    <input type="text" id="age" class="form-control bg-light" readonly placeholder="Years Months Days" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label d-block">Gender</label>
+                    <div class="pt-2">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Gender" value="Male" id="male" />
+                            <label class="form-check-label" for="male">Male</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Gender" value="Female" id="female" />
+                            <label class="form-check-label" for="female">Female</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" asp-for="Gender" value="Other" id="other" />
+                            <label class="form-check-label" for="other">Other</label>
+                        </div>
+                    </div>
+                    <span asp-validation-for="Gender" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <i class="fas fa-id-card"></i> Contact & Identification
+            </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="HallTicketNumber" class="form-label">Hall Ticket Number</label>
+                    <input asp-for="HallTicketNumber" class="form-control" maxlength="10" placeholder="Alpha-numeric" />
+                    <span asp-validation-for="HallTicketNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MobileNumber" class="form-label">Mobile Number</label>
+                    <input asp-for="MobileNumber" class="form-control" placeholder="10-digit number" maxlength="10" />
+                    <span asp-validation-for="MobileNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Email" class="form-label">Gmail Address</label>
+                    <input asp-for="Email" class="form-control" placeholder="example@gmail.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <i class="fas fa-map-marker-alt"></i> Address Details
+            </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-5">
+                    <label asp-for="PermanentAddress" class="form-label">Permanent Address</label>
+                    <textarea asp-for="PermanentAddress" class="form-control" id="permanentAddress" rows="3" placeholder="Street, City, Pincode"></textarea>
+                </div>
+                <div class="col-md-2 d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                        <input asp-for="SameAsPermanent" type="checkbox" class="form-check-input" id="sameAddress" style="width:20px; height:20px;" />
+                        <label asp-for="SameAsPermanent" class="form-check-label d-block mt-1 small fw-bold">Copy Address</label>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="CorrespondingAddress" class="form-label">Corresponding Address</label>
+                    <textarea asp-for="CorrespondingAddress" class="form-control" id="correspondingAddress" rows="3"></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="District" class="form-label">District</label>
+                    <select asp-for="District" class="form-select" id="district">
+                        <option value="">-- Select District --</option>
+                        <option>Bengaluru Urban</option>
+                        <option>Bengaluru Rural</option>
+                        <option>Mysuru</option>
+                        <option>Mandya</option>
+                        <option>Hassan</option>
+                        <option>Belagavi</option>
+                        <option>Dharwad</option>
+                        <option>Kalaburagi</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Taluk" class="form-label">Taluk</label>
+                    <select asp-for="Taluk" class="form-select" id="taluk">
+                        <option value="">-- Select Taluk --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <i class="fas fa-graduation-cap"></i> Academic Details
+            </div>
+            <div class="table-responsive table-modern mb-3">
+                <table class="table table-hover mb-0" id="educationTable">
+                    <thead>
+                        <tr>
+                            <th width="25%">Qualification</th>
+                            <th width="35%">Institution</th>
+                            <th width="15%">Passing Year</th>
+                            <th width="15%">Percentage (%)</th>
+                            <th width="10%" class="text-center">Action!!</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <button type="button" id="addEdu" class="btn btn-add-edu btn-success text-white shadow-sm">
+                <i class="fas fa-plus-circle me-1"></i> Add Qualification
+            </button>
+
+            <div class="text-center mt-5">
+                <button type="submit" class="btn btn-save btn-primary btn-lg">
+                    <i class="fas fa-save me-2"></i>Submit Registration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+
+    function calculateAge() {
+        const dobValue = document.getElementById("dob").value;
+        const ageInput = document.getElementById("age");
+        if (!dobValue) { ageInput.value = ""; return; }
+        const dob = new Date(dobValue);
+        const today = new Date();
+        let years = today.getFullYear() - dob.getFullYear();
+        let months = today.getMonth() - dob.getMonth();
+        let days = today.getDate() - dob.getDate();
+        if (days < 0) {
+            months--;
+            const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+            days += prevMonth.getDate();
+        }
+        if (months < 0) { years--; months += 12; }
+        ageInput.value = `${years} Y, ${months} M, ${days} D`;
+    }
+
+    document.getElementById("sameAddress")?.addEventListener("change", function () {
+        const perm = document.getElementById("permanentAddress");
+        const comm = document.getElementById("correspondingAddress");
+        comm.value = this.checked ? perm.value : "";
+        comm.readOnly = this.checked;
+    });
+    const taluks = {
+        "Bengaluru Urban": ["Bengaluru North", "Bengaluru South", "Bengaluru East"],
+        "Bengaluru Rural": ["Devanahalli", "Doddaballapur"],
+        "Mysuru": ["Mysuru", "Nanjangud"],
+        "Mandya": ["Mandya", "Pandavapura"],
+        "Hassan": ["Hassan", "Sakleshpur"],
+        "Belagavi": ["Belagavi", "Chikkodi"],
+        "Dharwad": ["Dharwad", "Hubballi"],
+        "Kalaburagi": ["Kalaburagi", "Sedam"]
+    };
+    document.getElementById("district").addEventListener("change", function () {
+        const district = this.value;
+        const talukSelect = document.getElementById("taluk");
+        talukSelect.innerHTML = '<option value="">-- Select Taluk --</option>';
+        if (taluks[district]) {
+            taluks[district].forEach(t => {
+                const opt = document.createElement("option");
+                opt.value = t; opt.text = t;
+                talukSelect.add(opt);
+            });
+        }
+    });
+    let eduIndex = @Model.EducationDetails?.Count ?? 0;
+    document.getElementById("addEdu").addEventListener("click", function () {
+        const tbody = document.getElementById("educationTable").querySelector("tbody");
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td><input name="EducationDetails[${eduIndex}].Qualification" class="form-control" required /></td>
+            <td><input name="EducationDetails[${eduIndex}].Institution" class="form-control" required /></td>
+            <td><input name="EducationDetails[${eduIndex}].YearOfPassing" type="number" class="form-control" required /></td>
+            <td><input name="EducationDetails[${eduIndex}].Percentage" type="number" step="0.01" class="form-control" required /></td>
+            <td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm removeEdu">Remove</button></td>
+        `;
+        tbody.appendChild(row);
+        row.querySelector(".removeEdu").addEventListener("click", () => row.remove());
+        eduIndex++;
+    });
+
+
+    document.getElementById("studentForm").addEventListener("submit", function (e) {
+        const rows = document.querySelectorAll("#educationTable tbody tr");
+        if (rows.length === 0) {
+            e.preventDefault();
+            alert("Please add at least one education record.");
+        }
+    });
+</script>
+
+}
+

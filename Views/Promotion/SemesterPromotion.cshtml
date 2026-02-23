@@ -1,0 +1,704 @@
+﻿@* Views/Promotion/SemesterPromotion.cshtml *@
+@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Semester Promotion";
+    bool isAdmin = ViewBag.IsAdmin ?? false;
+}
+
+<style>
+    .promo-header h2 {
+        font-weight: 800;
+        font-size: 1.8rem;
+        color: #0f172a;
+    }
+
+    .promo-header p {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .stat-card {
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+        .stat-card .stat-val {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card .stat-lbl {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 4px;
+        }
+
+    .card-pass {
+        background: linear-gradient(135deg,#ecfdf5,#d1fae5);
+    }
+
+    .card-fail {
+        background: linear-gradient(135deg,#fff1f2,#ffe4e6);
+    }
+
+    .card-total {
+        background: linear-gradient(135deg,#eff6ff,#dbeafe);
+    }
+
+    .card-rate {
+        background: linear-gradient(135deg,#fffbeb,#fef3c7);
+    }
+
+    .val-pass {
+        color: #059669;
+    }
+
+    .val-fail {
+        color: #e11d48;
+    }
+
+    .val-total {
+        color: #2563eb;
+    }
+
+    .val-rate {
+        color: #d97706;
+    }
+
+    .filter-bar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .table thead th {
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px 16px;
+        border: none;
+        font-weight: 600;
+    }
+
+    .table tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .badge-pass {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .badge-fail {
+        background: #fee2e2;
+        color: #b91c1c;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .sem-arrow {
+        color: #10b981;
+        font-weight: 700;
+    }
+
+    .btn-promote {
+        background: linear-gradient(135deg,#10b981,#3b82f6);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: opacity 0.2s;
+        cursor: pointer;
+    }
+
+        .btn-promote:hover {
+            opacity: 0.85;
+        }
+
+    .btn-request {
+        background: linear-gradient(135deg,#f59e0b,#ef4444);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: opacity 0.2s;
+        cursor: pointer;
+    }
+
+        .btn-request:hover {
+            opacity: 0.85;
+        }
+
+    .status-requested {
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .status-approved {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .btn-promote-all {
+        background: linear-gradient(135deg,#10b981,#3b82f6);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 24px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+        .btn-promote-all:hover {
+            opacity: 0.85;
+            color: #fff;
+        }
+
+    .table-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Modal shared styles */
+    .fee-modal-header {
+        background: linear-gradient(135deg,#0f172a,#1e3a5f);
+        color: #fff;
+        padding: 1.25rem 1.5rem;
+    }
+
+        .fee-modal-header .modal-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .fee-modal-header .btn-close {
+            filter: invert(1);
+            opacity: 0.8;
+        }
+
+    .student-info-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f9;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 0.82rem;
+        color: #475569;
+        margin-bottom: 1rem;
+    }
+
+    .fee-summary-box {
+        background: linear-gradient(135deg,#f0fdf4,#dcfce7);
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+        .fee-summary-box .fee-lbl {
+            font-size: 0.72rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .fee-summary-box .fee-val {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #059669;
+            line-height: 1.2;
+        }
+
+    .fee-breakdown {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+        .fee-breakdown table {
+            margin-bottom: 0;
+            font-size: 0.86rem;
+        }
+
+        .fee-breakdown th {
+            color: #64748b;
+            font-weight: 600;
+            border: none;
+            padding: 6px 8px;
+        }
+
+        .fee-breakdown td {
+            border: none;
+            padding: 6px 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .fee-breakdown .total-row td {
+            font-weight: 700;
+            color: #0f172a;
+            border-top: 2px solid #e2e8f0;
+        }
+
+    .fee-status-paid {
+        color: #059669;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .fee-status-unpaid {
+        color: #dc2626;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .modal-footer-note {
+        font-size: 0.76rem;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .pending-banner {
+        background: linear-gradient(135deg,#fef3c7,#fde68a);
+        border: 1px solid #f59e0b;
+        border-radius: 12px;
+        padding: 14px 20px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+</style>
+
+<div class="promo-header mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h2><i class="fas fa-graduation-cap me-2 text-success"></i> Semester Promotion</h2>
+            <p>Students who pass all subjects are eligible to move to the next semester.</p>
+        </div>
+        <div class="d-flex gap-2">
+            @if (isAdmin && (int)(ViewBag.PendingApprovals ?? 0) > 0)
+            {
+                <a asp-action="PendingApprovals" asp-controller="Promotion"
+                   class="btn btn-warning rounded-pill px-4 fw-bold">
+                    <i class="fas fa-clock me-1"></i> Pending Approvals
+                    <span class="badge bg-danger ms-1">@ViewBag.PendingApprovals</span>
+                </a>
+            }
+            <a asp-controller="Marks" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fas fa-arrow-left me-1"></i> Back to Marks
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3">
+        <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!isAdmin)
+{
+    <div class="pending-banner">
+        <i class="fas fa-info-circle text-warning fs-4"></i>
+        <div>
+            <strong>How promotion works:</strong>
+            Click <strong>Request Promotion</strong> to review your fee details, then confirm to send the request to admin for approval.
+            Once approved, you will be enrolled in the next semester.
+        </div>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card card-pass"><div class="stat-val val-pass">@ViewBag.PassCount</div><div class="stat-lbl">Eligible to Promote</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-fail"><div class="stat-val val-fail">@ViewBag.FailCount</div><div class="stat-lbl">Held Back</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-total"><div class="stat-val val-total">@ViewBag.TotalStudents</div><div class="stat-lbl">Total Students</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-rate"><div class="stat-val val-rate">@ViewBag.PassRate%</div><div class="stat-lbl">Pass Rate</div></div></div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="SemesterPromotion" class="d-flex align-items-center gap-2 flex-wrap w-100">
+        <label class="text-muted small mb-0">Filter by Semester:</label>
+        <select name="semesterId" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+            <option value="">All Semesters</option>
+            @foreach (var sem in ViewBag.Semesters)
+            {
+                <option value="@sem.Id" selected="@(ViewBag.SelectedSem != null && ViewBag.SelectedSem == sem.Id ? "selected" : null)">
+                    @sem.SemesterName
+                </option>
+            }
+        </select>
+        @if (ViewBag.SelectedSem != null)
+        {
+            <a asp-action="SemesterPromotion" class="btn btn-sm btn-outline-secondary rounded-pill">Clear</a>
+        }
+    </form>
+</div>
+
+@{
+    var passList = Model.Where(r => r.OverallResult == "Pass").ToList();
+    var failList = Model.Where(r => r.OverallResult == "Fail").ToList();
+    int firstNextSemId = passList.Count > 0 && passList[0].NextSemesterId != null ? (int)passList[0].NextSemesterId : 0;
+    int firstSemId = passList.Count > 0 ? (int)passList[0].SemesterId : (ViewBag.SelectedSem ?? 0);
+}
+
+@if (isAdmin && passList.Count > 0 && firstNextSemId > 0)
+{
+    <form method="post" asp-action="PromoteAll"
+          onsubmit="return confirm('Promote ALL @(passList.Count) passing student(s) to the next semester?')">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="semesterId" value="@firstSemId" />
+        <input type="hidden" name="nextSemesterId" value="@firstNextSemId" />
+        <button type="submit" class="btn-promote-all mb-4">
+            <i class="fas fa-bolt me-2"></i> Promote All @passList.Count Eligible Student(s)
+        </button>
+    </form>
+}
+
+<div class="section-title text-success">
+    <i class="fas fa-check-circle"></i> Eligible for Promotion
+    <span class="badge bg-success rounded-pill ms-1">@passList.Count</span>
+</div>
+
+<div class="table-wrap">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Hall Ticket</th>
+                <th>Subjects</th>
+                <th>Avg Marks</th>
+                <th>Semester Transition</th>
+                <th>Result</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!passList.Any())
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">No eligible students found.</td></tr>
+            }
+            @{
+                int pi = 1;
+            }
+            @foreach (var s in passList)
+            {
+                string promoStatus = (string)(s.PromotionStatus ?? "None");
+                bool hasNextSem = s.NextSemesterId != null && (int)s.NextSemesterId > 0;
+                <tr>
+                    <td class="text-muted">@pi</td>
+                    <td><strong>@s.StudentName</strong></td>
+                    <td class="text-muted">@s.HallTicket</td>
+                    <td style="font-size:0.8rem;color:#64748b;max-width:180px">@s.Subjects</td>
+                    <td><strong>@Math.Round((double)s.AvgMarks, 1)</strong><span class="text-muted">/100</span></td>
+                    <td>
+                        <span class="badge bg-light text-secondary border">@s.SemesterName</span>
+                        <span class="sem-arrow mx-2">→</span>
+                        <span class="badge bg-success text-white">@s.NextSemesterName</span>
+                    </td>
+                    <td><span class="badge-pass">✓ PASS</span></td>
+                    <td>
+                        @if (!hasNextSem)
+                        {
+                            <span class="text-muted small">Final Semester</span>
+                        }
+                        else if (isAdmin)
+                        {
+                            <button type="button" class="btn-promote"
+                                    onclick="openFeeModal('@s.HallTicket','@s.StudentName',@s.SemesterId,@s.NextSemesterId,'@s.SemesterName','@s.NextSemesterName','admin')">
+                                Promote <i class="fas fa-arrow-right ms-1"></i>
+                            </button>
+                        }
+                        else
+                        {
+                            @if (promoStatus == "Approved")
+                            {
+                                <span class="status-approved"><i class="fas fa-check-circle me-1"></i>Approved</span>
+                            }
+                            else if (promoStatus == "Requested")
+                            {
+                                <span class="status-requested"><i class="fas fa-hourglass-half me-1"></i>Pending Approval</span>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-request"
+                                        onclick="openFeeModal('@s.HallTicket','@s.StudentName',@s.SemesterId,@s.NextSemesterId,'@s.SemesterName','@s.NextSemesterName','student')">
+                                    <i class="fas fa-paper-plane me-1"></i> Request Promotion
+                                </button>
+                            }
+                        }
+                    </td>
+                </tr>
+                pi++;
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="section-title text-danger">
+    <i class="fas fa-times-circle"></i> Not Eligible — Must Reappear
+    <span class="badge bg-danger rounded-pill ms-1">@failList.Count</span>
+</div>
+<div class="table-wrap">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>#</th><th>Student Name</th><th>Hall Ticket</th><th>Subjects</th><th>Lowest Mark</th><th>Current Semester</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+            @if (!failList.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No failed students found.</td></tr>
+            }
+            @{
+                int fi = 1;
+            }
+            @foreach (var s in failList)
+            {
+                <tr>
+                    <td class="text-muted">@fi</td>
+                    <td><strong>@s.StudentName</strong></td>
+                    <td class="text-muted">@s.HallTicket</td>
+                    <td style="font-size:0.8rem;color:#64748b;max-width:180px">@s.Subjects</td>
+                    <td class="text-danger fw-bold">@s.MinMark</td>
+                    <td><span class="badge bg-light text-secondary border">@s.SemesterName</span></td>
+                    <td><span class="badge-fail">✕ FAIL</span></td>
+                </tr>
+                fi++;
+            }
+        </tbody>
+    </table>
+</div>
+
+@* ══════════════════════════════════════════════════════
+   ONE SHARED MODAL for both Admin and Student.
+   The correct form is shown based on 'role' parameter.
+   ══════════════════════════════════════════════════════ *@
+<div class="modal fade" id="feeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:14px;overflow:hidden;">
+
+            <div class="fee-modal-header d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="modal-title">
+                        <i class="fas fa-graduation-cap me-2"></i> Promotion &amp; Fee Details
+                    </div>
+                    <div style="font-size:0.76rem;color:rgba(255,255,255,0.55);margin-top:3px;">
+                        Review semester fee before confirming
+                    </div>
+                </div>
+                <button type="button" class="btn-close mt-1" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="student-info-pill">
+                    <i class="fas fa-user-graduate text-primary"></i>
+                    <strong id="modal-name">—</strong>
+                    <span class="text-muted">|</span>
+                    <span id="modal-ht" class="text-muted">—</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <span class="badge bg-secondary fs-6 px-3 py-2" id="modal-from">—</span>
+                    <i class="fas fa-long-arrow-alt-right text-success fs-5"></i>
+                    <span class="badge bg-success fs-6 px-3 py-2" id="modal-to">—</span>
+                </div>
+                <div class="fee-summary-box">
+                    <div class="fee-lbl">Tuition Fee — <span id="fee-sem-label"></span></div>
+                    <div class="fee-val" id="modal-total">₹ 0</div>
+                </div>
+                <div class="fee-breakdown" id="breakdown-wrap">
+                    <table class="table w-100 mb-0">
+                        <thead>
+                            <tr>
+                                <th>Fee Component</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fee-rows"></tbody>
+                    </table>
+                </div>
+                <div id="no-fee-msg" class="alert alert-warning rounded-3 mb-0" style="display:none;">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No fee configured for <strong id="no-fee-sem"></strong>. You can still proceed.
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 px-4 pb-4 pt-0 d-flex flex-column gap-2 align-items-stretch">
+
+                @* ADMIN form — Confirm Promotion *@
+                <form method="post" asp-action="ConfirmPromotion" asp-controller="Promotion" id="admin-form" style="display:none;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="hallTicket" id="a-ht" />
+                    <input type="hidden" name="currentSemesterId" id="a-cur" />
+                    <input type="hidden" name="nextSemesterId" id="a-nxt" />
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary flex-fill rounded-pill" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-success flex-fill rounded-pill fw-bold">
+                            <i class="fas fa-check me-1"></i> Confirm Promotion
+                        </button>
+                    </div>
+                </form>
+
+                @* STUDENT form — Send Request to Admin *@
+                <form method="post" asp-action="RequestPromotion" asp-controller="Promotion" id="student-form" style="display:none;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="hallTicket" id="s-ht" />
+                    <input type="hidden" name="currentSemesterId" id="s-cur" />
+                    <input type="hidden" name="nextSemesterId" id="s-nxt" />
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary flex-fill rounded-pill" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn flex-fill rounded-pill fw-bold text-white"
+                                style="background:linear-gradient(135deg,#f59e0b,#ef4444);">
+                            <i class="fas fa-paper-plane me-1"></i> Send Request to Admin
+                        </button>
+                    </div>
+                </form>
+
+                <div class="modal-footer-note">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Student will be enrolled in <span id="footer-sem"></span>. Fee payment is tracked separately.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const feeData = @Html.Raw(ViewBag.FeeDataJson ?? "{}");
+        let modalInstance = null;
+
+        // role = 'admin' or 'student'
+        function openFeeModal(hallTicket, studentName, currentSemId, nextSemId, fromSem, toSem, role) {
+
+            // Populate labels
+            document.getElementById('modal-name').textContent    = studentName;
+            document.getElementById('modal-ht').textContent      = hallTicket;
+            document.getElementById('modal-from').textContent    = fromSem;
+            document.getElementById('modal-to').textContent      = toSem;
+            document.getElementById('fee-sem-label').textContent = toSem;
+            document.getElementById('footer-sem').textContent    = toSem;
+
+            // Fill admin form hidden fields
+            document.getElementById('a-ht').value  = hallTicket;
+            document.getElementById('a-cur').value = currentSemId;
+            document.getElementById('a-nxt').value = nextSemId;
+
+            // Fill student form hidden fields
+            document.getElementById('s-ht').value  = hallTicket;
+            document.getElementById('s-cur').value = currentSemId;
+            document.getElementById('s-nxt').value = nextSemId;
+
+            // Show correct form, hide the other
+            document.getElementById('admin-form').style.display   = (role === 'admin')   ? 'block' : 'none';
+            document.getElementById('student-form').style.display = (role === 'student') ? 'block' : 'none';
+
+            // Reset fee area
+            document.getElementById('no-fee-msg').style.display      = 'none';
+            document.getElementById('breakdown-wrap').style.display   = 'block';
+            document.getElementById('fee-rows').innerHTML             = '';
+            document.getElementById('modal-total').textContent        = '₹ 0';
+
+            // Show modal
+            if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('feeModal'));
+            modalInstance.show();
+
+            // Populate fee table from feeData (loaded from SemesterFees via ViewBag)
+            const entries = feeData[String(nextSemId)] || [];
+
+            if (entries.length === 0) {
+                document.getElementById('breakdown-wrap').style.display = 'none';
+                document.getElementById('no-fee-msg').style.display     = 'block';
+                document.getElementById('no-fee-sem').textContent       = toSem;
+            } else {
+                let total = 0, rows = '';
+                entries.forEach(f => {
+                    total += parseFloat(f.Amount) || 0;
+                    const statusHtml = f.IsPaid
+                        ? `<span class="fee-status-paid"><i class="fas fa-check-circle me-1"></i>Paid</span>`
+                        : `<span class="fee-status-unpaid"><i class="fas fa-hourglass-half me-1"></i>Pending</span>`;
+                    rows += `<tr>
+                        <td>${f.FeeName}</td>
+                        <td class="text-end">₹ ${parseFloat(f.Amount).toLocaleString('en-IN')}</td>
+                        <td class="text-center">${statusHtml}</td>
+                    </tr>`;
+                });
+                rows += `<tr class="total-row">
+                    <td><strong>Total</strong></td>
+                    <td class="text-end"><strong>₹ ${total.toLocaleString('en-IN')}</strong></td>
+                    <td></td>
+                </tr>`;
+                document.getElementById('fee-rows').innerHTML      = rows;
+                document.getElementById('modal-total').textContent = '₹ ' + total.toLocaleString('en-IN');
+            }
+        }
+    </script>
+}

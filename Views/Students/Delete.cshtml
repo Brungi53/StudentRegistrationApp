@@ -1,0 +1,100 @@
+﻿@model StudentRegistrationApp.Models.StudentRegistrationModel
+
+@{
+    ViewData["Title"] = "Delete Student";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 text-danger"><u>Delete Student Record</u></h2>
+
+    <div class="card border-danger shadow-sm">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Review Student Details</h5>
+        </div>
+        <div class="card-body">
+            @* Display Data Section *@
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="fw-bold">Full Name:</label>
+                    <p class="form-control bg-light">@Model.FirstName @Model.MiddleName @Model.LastName</p>
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold">Email Address:</label>
+                    <p class="form-control bg-light">@Model.Email</p>
+                </div>
+            </div>
+
+            @* Education Details Table *@
+            <h5 class="text-secondary">Education History</h5>
+            @if (Model.EducationDetails != null && Model.EducationDetails.Any())
+            {
+                <table class="table table-bordered table-sm">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Qualification</th>
+                            <th>Institution</th>
+                            <th>Year of Passing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var edu in Model.EducationDetails)
+                        {
+                            <tr>
+                                <td>@edu.Qualification</td>
+                                <td>@edu.Institution</td>
+                                <td>@edu.YearOfPassing</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @* The Delete Form *@
+            <form asp-action="DeleteConfirmed" method="post" id="deleteForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-secondary px-4">Cancel</a>
+
+                    @* CRITICAL: type="button" prevents the browser from showing 
+                       the "localhost says" alert when the button is clicked. 
+                    *@
+                    <button type="button" id="btnDelete" class="btn btn-danger px-4">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Include SweetAlert2 for clean, professional popups *@
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $("#btnDelete").on("click", function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you really want to delete this student record?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'No, keep it'
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+
+                        document.getElementById("deleteForm").submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

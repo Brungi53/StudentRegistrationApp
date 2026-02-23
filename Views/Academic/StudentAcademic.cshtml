@@ -1,0 +1,274 @@
+﻿@using StudentRegistrationApp.Models
+@{
+    ViewData["Title"] = "Student Academic Management";
+}
+
+<style>
+    .table thead {
+        background-color: #343a40;
+        color: white;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .sl-no {
+        font-weight: bold;
+        color: #6c757d;
+    }
+
+    /* This hides disabled options in Select2 dropdowns */
+    .select2-results__option[aria-disabled=true] {
+        display: none;
+    }
+</style>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<div class="container mt-4">
+    <div class="card p-4 bg-light mb-4">
+        <h4 class="mb-3 text-primary"><i class="bi bi-person-badge"></i> Academic Record Management</h4>
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Select Student</label>
+                <select id="studentDropdown" class="form-control">
+                    <option value="">-- Search and Select Student --</option>
+                    @if (ViewBag.AllStudents != null)
+                    {
+                        foreach (var s in ViewBag.AllStudents)
+                        {
+                            <option value="@s.Id">@s.FirstName @s.LastName</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="academicSection" style="display: none;">
+        <form id="academicForm" enctype="multipart/form-data">
+            <input type="hidden" name="StudentId" id="hdnStudentId" />
+
+            <div class="card p-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle" id="academicTable">
+                        <thead>
+                            <tr class="text-center">
+                                <th style="width: 50px;">SL</th>
+                                <th style="width: 180px;">Semester</th>
+                                <th>Course Name</th>
+                                <th style="width: 250px;">Subjects</th>
+                                <th>Remarks</th>
+                                <th>PDF Attachment</th>
+                                <th style="width: 80px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-center mt-3">
+                    <button type="submit" id="btnSave" class="btn btn-primary btn-lg px-5 shadow">
+                        <i class="bi bi-cloud-arrow-up"></i> SAVE RECORDS
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Initialize Student Search
+            $('#studentDropdown').select2({ placeholder: "Search Student", width: '100%' });
+
+            // On Student Change
+            $('#studentDropdown').on('change', function () {
+                const studentId = $(this).val();
+                if (!studentId) {
+                    $('#academicSection').hide();
+                    return;
+                }
+                $('#hdnStudentId').val(studentId);
+                loadStudentRecords(studentId);
+            });
+
+            function loadStudentRecords(studentId) {
+                $.get('@Url.Action("GetStudentDetails", "Academic")', { id: studentId }, function (data) {
+                    $('#academicTable tbody').empty();
+                    if (data && data.length > 0) {
+                        data.forEach((item) => { addRow(item); });
+                        $('#btnSave').html('<i class="bi bi-pencil-square"></i> UPDATE ');
+                    } else {
+                        addRow();
+                        $('#btnSave').html('<i class="bi bi-cloud-arrow-up"></i> SAVE ');
+                    }
+                    $('#academicSection').fadeIn();
+                });
+            }
+
+            function addRow(data = null) {
+                const index = $('#academicTable tbody tr').length;
+                let selectedIds = [];
+                let rawIds = data ? (data.SelectedSubjectIds || data.selectedSubjectIds) : null;
+                if (rawIds) { selectedIds = rawIds.toString().split(','); }
+
+                const rowHtml = `
+                <tr>
+                    <td class="text-center sl-no">${index + 1}</td>
+                    <td>
+                        <select name="Records[${index}].SemesterId" class="form-select sem-select" required>
+                            <option value="">-- Semester --</option>
+                            @foreach (var sem in ViewBag.Semesters)
+                            {
+                                <option value="@sem.Id">@sem.Name</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="Records[${index}].Course" class="form-control"
+                               value="${data ? (data.CourseDescription || data.courseDescription || '') : ''}" required />
+                    </td>
+                    <td>
+                        <select name="Records[${index}].SelectedSubjectIds" class="form-control select2-subjects" multiple="multiple" required>
+                            @foreach (var sub in ViewBag.SubjectList)
+                            {
+                                    <option value="@sub.Id" data-semester="@sub.SemesterId">@sub.SubjectName</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="Records[${index}].Remarks" class="form-control"
+                               value="${data ? (data.AcademicRemarks || data.academicRemarks || '') : ''}" required />
+                    </td>
+                    <td>
+                        <input type="file" name="Records[${index}].AcademicFile" class="form-control form-control-sm" accept=".pdf"
+                               ${(data && (data.AcademicFilePath || data.academicFilePath)) ? '' : 'required'} />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-row"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+
+                const $row = $(rowHtml);
+                $('#academicTable tbody').append($row);
+                $row.find('.select2-subjects').select2({ placeholder: "Select Subjects", width: '100%' });
+
+                if (data) {
+                    const sId = data.SemesterId || data.semesterId;
+                    $row.find('.sem-select').val(sId);
+                    filterAndSelectAllSubjects($row, sId, selectedIds);
+                }
+            }
+
+            // --- SEMESTER CHANGE LOGIC ---
+            $(document).on('change', '.sem-select', function () {
+                const $row = $(this).closest('tr');
+                const semId = $(this).val();
+
+                // 1. Duplicate Semester Validation
+                if (semId !== "") {
+                    let count = 0;
+                    $('.sem-select').each(function() { if($(this).val() == semId) count++; });
+                    if(count > 1) {
+                        Swal.fire("Duplicate Semester", "This semester is already added.", "warning");
+                        $(this).val("");
+                        filterAndSelectAllSubjects($row, "");
+                        return;
+                    }
+                }
+
+                // 2. Auto-Select All Subjects for that Semester
+                filterAndSelectAllSubjects($row, semId);
+            });
+
+            function filterAndSelectAllSubjects($row, semId, preSelected = null) {
+                const $subjectSelect = $row.find('.select2-subjects');
+                let autoIds = [];
+
+                $subjectSelect.find('option').each(function () {
+                    const optSem = $(this).data('semester');
+                    if (semId == "" || optSem == semId) {
+                        $(this).prop('disabled', false);
+                        if (semId != "") autoIds.push($(this).val());
+                    } else {
+                        $(this).prop('disabled', true);
+                        $(this).prop('selected', false);
+                    }
+                });
+
+                // Set value: either the loaded data or all matching subjects
+                $subjectSelect.val(preSelected ? preSelected : autoIds).trigger('change');
+                $subjectSelect.select2({ placeholder: "Select Subjects", width: '100%' });
+            }
+
+            // 3. Prevent Manual Removal of Mandatory Subjects
+            $(document).on('select2:unselecting', '.select2-subjects', function (e) {
+                const $row = $(this).closest('tr');
+                if ($row.find('.sem-select').val() !== "") {
+                    e.preventDefault();
+                    Swal.fire("Action Restricted", "All subjects for the selected semester are mandatory.", "info");
+                }
+            });
+
+            // Row Removal & Indexing
+            $(document).on('click', '.remove-row', function () {
+                if (confirm("Remove this record?")) {
+                    $(this).closest('tr').remove();
+                    if ($('#academicTable tbody tr').length === 0) addRow();
+                    updateIndexing();
+                }
+            });
+
+            function updateIndexing() {
+                $('#academicTable tbody tr').each(function (i) {
+                    $(this).find('.sl-no').text(i + 1);
+                    $(this).find('input, select').each(function () {
+                        let name = $(this).attr('name');
+                        if (name) $(this).attr('name', name.replace(/\[\d+\]/, `[${i}]`));
+                    });
+                });
+            }
+
+            // Form Submit
+            $('#academicForm').on('submit', function (e) {
+                e.preventDefault();
+                let formData = new FormData(this);
+                let isUpdate = $('#btnSave').text().includes("UPDATE");
+                let url = isUpdate ? '@Url.Action("UpdateAcademicRecords", "Academic")' : '@Url.Action("SaveAcademicRecords", "Academic")';
+
+                Swal.fire({ title: 'Processing...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire("Success!", "Records saved.", "success");
+                            loadStudentRecords($('#hdnStudentId').val());
+                        } else {
+                            Swal.fire("Error", res.message, "error");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+}

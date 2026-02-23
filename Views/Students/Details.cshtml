@@ -1,0 +1,97 @@
+﻿@model StudentRegistrationApp.Models.StudentRegistrationModel
+
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<h2 class="text-center mb-4"><u>Student Details</u></h2>
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <label class="form-label">Full Name</label>
+        <input class="form-control" value="@Model.FirstName @Model.MiddleName @Model.LastName" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Date of Birth</label>
+        <input class="form-control" value="@Model.DateOfBirth.ToString("dd/MM/yyyy")" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Age</label>
+        @* Just display the value, don't use date formatting on an age number *@
+        <input class="form-control" value="@Model.Age" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Gender</label>
+        <input class="form-control" value="@Model.Gender" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Mobile</label>
+        <input class="form-control" value="@Model.MobileNumber" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Email</label>
+        <input class="form-control" value="@Model.Email" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Hall Ticket Number</label>
+        <input class="form-control" value="@Model.HallTicketNumber" readonly />
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Permanent Address</label>
+        <textarea class="form-control" readonly>@Model.PermanentAddress</textarea>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Communication Address</label>
+        <textarea class="form-control" readonly>@Model.CorrespondingAddress</textarea>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">District</label>
+        <input class="form-control" value="@Model.District" readonly />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Taluk</label>
+        <input class="form-control" value="@Model.Taluk" readonly />
+    </div>
+
+    <div class="col-12 mt-4">
+        <h5>Education Details</h5>
+        @if (Model.EducationDetails != null && Model.EducationDetails.Any())
+        {
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Qualification</th>
+                        <th>Institution</th>
+                        <th>Year Of Passing</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var edu in Model.EducationDetails)
+                    {
+                        <tr>
+                            <td>@edu.Qualification</td>
+                            <td>@edu.Institution</td>
+                            <td>@edu.YearOfPassing</td>
+                            <td>@edu.Percentage</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                No education details found for this student.
+            </div>
+        }
+    </div>
+
+    <div class="col-12 mt-3">
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>

@@ -1,0 +1,98 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Student Marks Inquiry";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            @* Search Card *@
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="text-primary fw-bold mb-3">
+                        <i class="fas fa-search me-2"></i>Student Marks Inquiry
+                    </h5>
+                    <form asp-action="StudentMarks" asp-controller="Marks" method="get" class="row g-2">
+                        <div class="col-md-9">
+                            <input type="text" name="hallTicket" class="form-control"
+                                   placeholder="Enter Hallticket Number" value="@ViewBag.SearchedHT" required />
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">Get Details</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @* Results Table *@
+            @if (Model != null && Model.Any())
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <span>Hall Ticket: <strong>@ViewBag.SearchedHT</strong></span>
+                        <div>
+                            <span class="badge bg-info me-2">Rank: #@Model.First().StudentRank</span>
+                            <span class="badge bg-primary">Student: @Model.First().StudentName</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover table-bordered mb-0">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th style="width: 5%;">Sl.No</th>
+                                    <th style="width: 15%;">Semester</th>
+                                    <th class="text-start">Subject</th>
+                                    <th style="width: 15%;">Marks</th>
+                                    <th style="width: 20%;">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int slNo = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    int markVal = 0;
+                                    int.TryParse(item.MarkValue?.ToString(), out markVal);
+                                    bool isPass = markVal >= 38;
+
+                                    <tr class="text-center align-middle">
+                                        <td>@(slNo++)</td>
+                                        <td><strong>@item.SemesterName</strong></td>
+                                        <td class="text-start">@item.SubjectName</td>
+
+                                        @* Corrected single Marks column *@
+                                        <td class="fw-bold text-center">
+                                            <div>@item.MarkValue</div>
+
+                                            @if (item.RevalStatus == "Marks Updated" || item.RevalStatus == "Approved")
+                                            {
+                                                <small class="text-success d-block" style="font-size: 0.75rem;">
+                                                    <i class="fas fa-check-circle me-1"></i>Updated via Reval
+                                                </small>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            <span class="badge @(isPass ? "bg-success" : "bg-danger")">
+                                                @(isPass ? "PASS" : "FAIL")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+   
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+            else if (ViewBag.SearchedHT != null)
+            {
+                <div class="alert alert-warning text-center shadow-sm">
+                    <i class="fas fa-exclamation-triangle me-2"></i> No records found for Hall Ticket: <strong>@ViewBag.SearchedHT</strong>
+                </div>
+            }
+        </div>
+    </div>
+</div>

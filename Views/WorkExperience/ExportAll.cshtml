@@ -1,0 +1,186 @@
+﻿@using StudentRegistrationApp.Models
+@model IEnumerable<WorkExperienceModel>
+
+@{
+    ViewData["Title"] = "Master Student Report";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f0f2f5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Modern Dashboard Styling */
+    .report-wrapper {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 1px solid #e5e7eb;
+    }
+
+    .header-bar {
+        background: #1e293b;
+        color: white;
+        padding: 25px 35px;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Table Customization */
+    .table-custom {
+        margin-bottom: 0;
+        width: 100%;
+    }
+
+        .table-custom thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            padding: 15px 25px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .table-custom tbody td {
+            padding: 18px 25px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+    /* Identity Badge */
+    .id-badge {
+        width: 42px;
+        height: 42px;
+        background: #3b82f6;
+        color: white;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-right: 15px;
+    }
+
+    .btn-download {
+        background: #107c10;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .btn-download:hover {
+            background: #0a5c0a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(16, 124, 16, 0.3);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="report-wrapper">
+        <div class="header-bar">
+            <div>
+                <h2 class="h4 mb-1 fw-bold">Students Details Report</h2>
+                <span class="text-light opacity-75 small">Personal Details & Professional Records Only</span>
+            </div>
+            <button onclick="generateExcel()" class="btn-download">
+                <i class="fas fa-file-excel me-2"></i> Export Student Details
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>Identity</th>
+                        <th>Contact info</th>
+                        <th>Location</th>
+                        <th>Current Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="id-badge">@item.Student?.FirstName[0]</div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.Student?.FirstName @item.Student?.LastName</div>
+                                        <div class="text-muted smaller">ID: @item.Student?.HallTicketNumber</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-dark fw-semibold small">@item.Student?.Email</div>
+                                <div class="text-muted smaller">@item.Student?.MobileNumber</div>
+                            </td>
+                            <td>
+                                <div class="small">@item.Student?.District</div>
+                                <div class="text-muted smaller">@item.Student?.Taluk</div>
+                            </td>
+                            <td>
+                                <div class="badge bg-primary rounded-pill px-3 py-2">@item.Position</div>
+                                <div class="text-muted smaller mt-1">at @item.Company</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Hidden Table for Excel Extraction *@
+<table id="excelTableSource" style="display:none;">
+    <thead>
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Hall Ticket No</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Gender</th>
+            <th>DOB</th>
+            <th>District</th>
+            <th>Taluk</th>
+            <th>Current Company</th>
+            <th>Current Position</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Student?.FirstName</td>
+                <td>@item.Student?.LastName</td>
+                <td>@item.Student?.HallTicketNumber</td>
+                <td>@item.Student?.Email</td>
+                <td>@item.Student?.MobileNumber</td>
+                <td>@item.Student?.Gender</td>
+                <td>@item.Student?.DateOfBirth.ToString("dd-MM-yyyy")</td>
+                <td>@item.Student?.District</td>
+                <td>@item.Student?.Taluk</td>
+                <td>@item.Company</td>
+                <td>@item.Position</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    function generateExcel() {
+        var table = document.getElementById("excelTableSource");
+        var wb = XLSX.utils.table_to_book(table, { sheet: "Student Master Data" });
+        XLSX.writeFile(wb, "Student_Record_Export.xlsx");
+    }
+</script>

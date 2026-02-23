@@ -1,0 +1,216 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Pending Promotion Approvals";
+}
+
+<style>
+    .page-hdr h2 {
+        font-weight: 800;
+        font-size: 1.8rem;
+        color: #0f172a;
+    }
+
+    .page-hdr p {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .table-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .table thead th {
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px 16px;
+        border: none;
+        font-weight: 600;
+    }
+
+    .table tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+    .btn-approve {
+        background: linear-gradient(135deg,#10b981,#3b82f6);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 18px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        transition: all 0.2s;
+    }
+
+        .btn-approve:hover {
+            opacity: 0.85;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    .btn-reject {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-reject:hover {
+            background: #fecaca;
+            transform: translateY(-1px);
+        }
+
+    .req-badge {
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .fee-chip {
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+</style>
+
+<div class="page-hdr mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h2><i class="fas fa-clock me-2 text-warning"></i> Pending Promotion Approvals</h2>
+            <p>Students who have requested promotion — review and approve or reject.</p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3">
+        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="table-wrap">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Hall Ticket</th>
+                <th>Current Semester</th>
+                <th>Requesting</th>
+                <th>Total Fee</th>
+                <th>Requested At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model == null || !Model.Any())
+            {
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="fas fa-check-double text-success"></i>
+                            <strong>No pending approvals!</strong>
+                            <p class="mt-2 mb-0">All promotion requests have been reviewed.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                int i = 1;
+                foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@i</td>
+                        <td><strong>@r.StudentName</strong></td>
+                        <td class="text-muted">@r.HallTicket</td>
+                        <td>
+                            <span class="badge bg-light text-secondary border">@r.CurrentSemesterName</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success text-white">@r.NextSemesterName</span>
+                            <span class="req-badge ms-1"><i class="fas fa-hourglass-half me-1"></i>Requested</span>
+                        </td>
+                        <td>
+                            <span class="fee-chip">₹ @(Convert.ToDecimal(r.TotalFee).ToString("N0"))</span>
+                        </td>
+                        <td class="text-muted" style="font-size:0.82rem;">
+                            @(Convert.ToDateTime(r.RequestedAt).ToString("dd MMM yyyy, hh:mm tt"))
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                @* Approve: enrolls student + marks Approved *@
+                                <form method="post" asp-action="ConfirmPromotion" asp-controller="Promotion"
+                                      onsubmit="return confirm('Approve promotion for @r.StudentName to @r.NextSemesterName?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="hallTicket" value="@r.HallTicket" />
+                                    <input type="hidden" name="currentSemesterId" value="@r.CurrentSemesterId" />
+                                    <input type="hidden" name="nextSemesterId" value="@r.SemesterId" />
+                                    <button type="submit" class="btn-approve">
+                                        <i class="fas fa-check me-1"></i> Approve
+                                    </button>
+                                </form>
+
+                                @* Reject: deletes the request *@
+                                <form method="post" asp-action="RejectPromotion" asp-controller="Promotion"
+                                      onsubmit="return confirm('Reject promotion request for @r.StudentName?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="hallTicket" value="@r.HallTicket" />
+                                    <input type="hidden" name="nextSemesterId" value="@r.SemesterId" />
+                                    <button type="submit" class="btn-reject">
+                                        <i class="fas fa-times me-1"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    i++;
+                }
+            }
+        </tbody>
+    </table>
+</div>

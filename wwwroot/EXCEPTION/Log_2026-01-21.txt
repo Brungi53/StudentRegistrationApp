@@ -1,0 +1,36 @@
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:36:00
+Message  : Unauthorized file upload attempt: dev_Profile.pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:36:15
+Message  : Unauthorized file upload attempt: Ananya _Profile.pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:39:05
+Message  : Unauthorized file upload attempt: Abhi_Profile (2).pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:39:14
+Message  : Unauthorized file upload attempt: Ananya _Profile.pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:39:22
+Message  : Unauthorized file upload attempt: vs_Community.exe. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 21-01-2026 17:52:40
+Message  : Unauthorized file upload attempt: Abhi_Profile (2).pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------

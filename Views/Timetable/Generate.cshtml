@@ -1,0 +1,193 @@
+﻿<div class="container mt-4">
+    <div class="card shadow-sm border-0 p-4">
+        <h4 class="text-primary mb-4 border-bottom pb-2">
+            <i class="bi bi-calendar-plus"></i> Generate Exam Timetable
+        </h4>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Select Semester</label>
+                <select id="semId" class="form-select" onchange="loadSubjects()">
+                    <option value="">-- Select Semester --</option>
+                    @foreach (var sem in ViewBag.Semesters)
+                    {
+                        <option value="@sem.Id">Semester @sem.Id</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Start Date</label>
+                <input type="date" id="examStartDate" class="form-control" />
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label fw-bold">Subjects to be Scheduled:</label>
+                <div id="subjectListDisplay" class="p-3 border rounded bg-light" style="min-height: 50px;">
+                    <span class="text-muted">Select a semester to see subjects...</span>
+                </div>
+            </div>
+
+            <div class="col-md-12 text-end">
+                <button class="btn btn-primary px-5 shadow" onclick="generateSchedule()">
+                    Create Timetable
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="previewContainer" class="mt-5 d-none">
+        <div class="card border-primary shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Timetable Preview</h5>
+                <button class="btn btn-light btn-sm" onclick="printTimetable()">
+                    <i class="bi bi-printer"></i> Print / Save PDF
+                </button>
+            </div>
+            <div class="card-body" id="printArea">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">Exam Schedule</h2>
+                    <h5 id="previewMeta" class="text-muted"></h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center" style="width: 80px;">Sl. No</th>
+                                <th>Date</th>
+                                <th>Time Slot</th>
+                                <th>Subject</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function loadSubjects() {
+        var id = $('#semId').val();
+        if (!id) return;
+        $.get('/Timetable/GetSubjectsBySemester', { semesterId: id }, function(data) {
+            var list = '<ol class="mb-0 fw-bold text-secondary">';
+            data.forEach(s => { list += `<li class="mb-1">${s.SubjectName || s.subjectName}</li>`; });
+            list += '</ol>';
+            $('#subjectListDisplay').html(list);
+        });
+    }
+
+        function generateSchedule() {
+        var sid = $('#semId').val();
+        var date = $('#examStartDate').val();
+
+        if (!sid || !date) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Required Fields',
+                text: 'Please select both a semester and a start date.'
+            });
+            return;
+        }
+
+        // Show a loading spinner while processing
+        Swal.fire({
+            title: 'Generating Timetable...',
+            text: 'Please wait while we check for conflicts.',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        $.post('/Timetable/SaveSchedule', { semesterId: sid, startDate: date }, function (res) {
+            Swal.close(); // Close the loading spinner
+
+            if (res.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: 'Timetable generated successfully.',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                loadPreview(sid);
+            } else {
+                // This displays the "Conflict" or "No Subjects" message from your C# code
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Scheduling Failed',
+                    text: res.message
+                });
+            }
+        }).fail(function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Server Error',
+                text: 'Something went wrong on the server. Please try again.'
+            });
+        });
+    }
+    function loadPreview(sid) {
+        $.get('/Timetable/GetGeneratedSchedule', { semesterId: sid }, function (data) {
+            var $body = $('#previewBody');
+            $body.empty();
+
+            if (!data || data.length === 0) {
+                alert("No schedule found for this semester.");
+                return;
+            }
+
+            data.forEach((item, index) => {
+                var sub = item.SubjectName || item.subjectName || "N/A";
+                var slot = item.SlotDisplay || item.slotDisplay || "N/A";
+                var dateRaw = item.ExamDate || item.examDate;
+
+                var formattedDate = dateRaw ? new Date(dateRaw).toLocaleDateString('en-GB', {
+                    day: '2-digit', month: 'short', year: 'numeric'
+                }) : "N/A";
+
+                $body.append(`<tr>
+                    <td class="text-center fw-bold">${index + 1}</td>
+                    <td>${formattedDate}</td>
+                    <td>${slot}</td>
+                    <td>${sub}</td>
+                </tr>`);
+            });
+
+            $('#previewMeta').text("Semester " + sid);
+
+         
+            $('#previewContainer').removeClass('d-none');
+
+          
+            $('html, body').animate({ scrollTop: $("#previewContainer").offset().top }, 500);
+        });
+    }
+
+     function printTimetable() {
+        var divContents = document.getElementById("printArea").innerHTML;
+        var a = window.open('', '', 'height=600, width=800');
+        a.document.write('<html><head><title>Timetable</title>');
+        a.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">');
+        
+           a.document.close();
+    
+    a.onload = function() {
+        setTimeout(function () {
+            a.focus();
+            a.print();
+            
+        }, 250);
+    };
+    }
+        $('#examStartDate').on('change', function() {
+        var date = $(this).val();
+        $.get('/Timetable/CheckDateAvailability', { date: date }, function(res) {
+            if (!res.available) {
+                alert("Warning: This date is already booked for Semester " + res.bookedSemester);
+                $('#examStartDate').val(''); // Clear the input
+            }
+        });
+    });
+</script>

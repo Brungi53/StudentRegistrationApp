@@ -1,0 +1,96 @@
+﻿@model IEnumerable<dynamic>
+
+<div class="container mt-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="card shadow-sm p-4">
+        <h2 class="mb-4 text-primary">Subject Master</h2>
+
+        <form asp-action="AddSubject" method="post" class="row g-3 mb-4">
+            <div class="col-md-5">
+                <input type="text" name="SubjectName" class="form-control" placeholder="Subject Name" required />
+            </div>
+            <div class="col-md-4">
+                <select name="SemesterId" class="form-select" required>
+                    <option value="">-- Select Semester --</option>
+                    @foreach (var sem in ViewBag.Semesters)
+                    {
+                        <option value="@sem.Id">@sem.SemesterName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-success w-100">Add Subject</button>
+            </div>
+        </form>
+
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Semester</th>
+                    <th>Subject Name</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><span class="badge bg-info text-dark">@item.SemesterName</span></td>
+                        <td>@item.SubjectName</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-primary" onclick="openEditModal('@item.Id', '@item.SubjectName', '@item.SemesterId')">Edit</button>
+                            <a asp-action="DeleteSubject" asp-route-id="@item.Id" class="btn btn-sm btn-danger" onclick="return confirm('Delete this subject?')">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-action="EditSubject" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Subject</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="editId" />
+                <div class="mb-3">
+                    <label class="form-label">Semester</label>
+                    <select name="SemesterId" id="editSemesterId" class="form-select" required>
+                        @foreach (var sem in ViewBag.Semesters)
+                        {
+                            <option value="@sem.Id">@sem.SemesterName</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Subject Name</label>
+                    <input type="text" name="SubjectName" id="editName" class="form-control" required />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, name, semId) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editSemesterId').value = semId;
+        new bootstrap.Modal(document.getElementById('editModal')).show();
+    }
+</script>

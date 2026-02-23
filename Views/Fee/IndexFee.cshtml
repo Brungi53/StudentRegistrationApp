@@ -1,0 +1,279 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Semester Fee Structure";
+}
+
+<style>
+    .add-fee-card {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border: 1px solid #bbf7d0;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+        .add-fee-card h5 {
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+    .table thead th {
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px 16px;
+        border: none;
+        font-weight: 600;
+    }
+
+    .table tbody td {
+        padding: 13px 16px;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .sem-group-header {
+        background: #f1f5f9;
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .amount-input {
+        width: 110px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 0.85rem;
+    }
+
+        .amount-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16,185,129,0.15);
+        }
+
+    .btn-save-fee {
+        background: #10b981;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .btn-save-fee:hover {
+            opacity: 0.85;
+        }
+
+    .btn-del {
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        border-radius: 7px;
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .btn-del:hover {
+            background: #fecaca;
+        }
+
+    .total-chip {
+        background: #0f172a;
+        color: #fff;
+        border-radius: 8px;
+        padding: 3px 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .section-label {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.75rem;
+    }
+</style>
+
+@* ── Header ── *@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <div>
+        <h2 style="font-weight:800;font-size:1.8rem;color:#0f172a;">
+            <i class="fas fa-layer-group me-2 text-success"></i> Semester Fee Structure
+        </h2>
+        <p class="text-muted" style="font-size:0.9rem;">
+            Configure tuition fee components per semester.
+        </p>
+    </div>
+    <a asp-controller="Fee" asp-action="StudentFees" class="btn btn-primary rounded-pill px-4 fw-bold">
+        <i class="fas fa-users me-2"></i> Student Fee Payments
+    </a>
+</div>
+
+@* ── Alerts ── *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3">
+        <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* ── Add New Semester Fee ── *@
+<div class="add-fee-card">
+    <h5><i class="fas fa-plus-circle me-2"></i> Add New Fee Component</h5>
+    <form method="post" asp-controller="Fee" asp-action="AddFee">
+        @Html.AntiForgeryToken()
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Semester</label>
+                <select name="semesterId" class="form-select form-select-sm" required>
+                    <option value="">Select Semester</option>
+                    @foreach (var sem in ViewBag.Semesters)
+                    {
+                        <option value="@sem.Id">@sem.SemesterName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Fee Name</label>
+                <input type="text" name="feeName" class="form-control form-control-sm"
+                       placeholder="e.g. Tuition Fee, Lab Fee, Library Fee" required />
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Amount (₹)</label>
+                <input type="number" name="amount" class="form-control form-control-sm"
+                       placeholder="0" min="1" step="1" required />
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-bold">
+                    <i class="fas fa-plus me-1"></i> Add Fee
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@* ── Semester Fee Table ── *@
+<div class="section-label">
+    <i class="fas fa-list me-1"></i> Current Semester Fee Structure
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info rounded-3">
+        <i class="fas fa-info-circle me-2"></i>
+        No semester fees configured yet. Use the form above to add fee components.
+    </div>
+}
+else
+{
+    var grouped = Model
+        .GroupBy(f => new { SemId = (int)f.SemesterId, SemName = (string)f.SemesterName })
+        .OrderBy(g => g.Key.SemId);
+
+    foreach (var group in grouped)
+    {
+        decimal semTotal = group.Sum(f => (decimal)f.Amount);
+
+        <div class="table-wrap">
+            <div class="sem-group-header">
+                <span>
+                    <i class="fas fa-layer-group me-2 text-primary"></i>
+                    @group.Key.SemName
+                </span>
+                <span class="total-chip">Total: ₹ @semTotal.ToString("N0")</span>
+            </div>
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fee Name</th>
+                        <th>Amount (₹)</th>
+                        <th>Added On</th>
+                        <th class="text-center">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int ri = 1;
+                    }
+                    @foreach (var fee in group.OrderBy(f => f.FeeName))
+                    {
+                        <tr>
+                            <td class="text-muted">@ri</td>
+                            <td><strong>@fee.FeeName</strong></td>
+                            <td>
+                                <form method="post" asp-controller="Fee" asp-action="UpdateSemesterFee"
+                                      class="d-inline-flex align-items-center gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@fee.Id" />
+                                    <input type="number" name="amount"
+                                           value="@((decimal)fee.Amount)"
+                                           class="amount-input" min="1" step="1" />
+                                    <button type="submit" class="btn-save-fee">
+                                        <i class="fas fa-save me-1"></i> Save
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-muted" style="font-size:0.8rem;">
+                                @(((DateTime)fee.CreatedAt).ToString("dd MMM yyyy"))
+                            </td>
+                            <td class="text-center">
+                                <form method="post" asp-controller="Fee" asp-action="DeleteFee"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this fee?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@fee.Id" />
+                                    <button type="submit" class="btn-del">
+                                        <i class="fas fa-trash-alt me-1"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        ri++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

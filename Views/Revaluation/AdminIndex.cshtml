@@ -1,0 +1,144 @@
+﻿@model IEnumerable<dynamic>
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    ViewData["Title"] = "Admin - Revaluation Requests";
+    var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0"><i class="fas fa-user-shield me-2"></i>Manage Revaluation Applications</h5>
+            <input type="text" id="adminSearch" class="form-control form-control-sm w-25" placeholder="Search Hall Ticket...">
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="adminTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hall Ticket</th>
+                            <th>Subject</th>
+                            <th class="text-center">Current</th>
+                            <th class="text-center">Expected</th>
+                            <th class="text-center">Fee</th>
+                            <th>Document</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end px-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.HallTicket</td>
+                                <td>@item.SubjectName</td>
+                                <td class="text-center">@item.CurrentMarks</td>
+                                <td class="text-center text-primary fw-bold">@item.ExpectedMarks</td>
+                                <td class="text-center">₹@item.PaidAmount</td>
+                                <td>
+                                    <a asp-controller="Revaluation"
+                                       asp-action="ViewDocument"
+                                       asp-route-path="@item.DocumentPath"
+                                       target="_blank"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-external-link-alt me-1"></i>View File
+                                    </a>
+                                </td>
+
+                                @* ✅ FIX 1: Badge now correctly colors "Marks Updated" as green *@
+                                <td class="text-center">
+                                    @{
+                                        var badgeClass = item.Status == "Pending" ? "bg-warning text-dark" :
+                                        item.Status == "Marks Updated" ? "bg-success" :
+                                        item.Status == "Rejected" ? "bg-danger" :
+                                        "bg-secondary";
+                                    }
+                                    <span class="badge @badgeClass">@item.Status</span>
+                                </td>
+
+                                @* ✅ FIX 2: Processed column shows different icons for Accepted vs Rejected *@
+                                <td class="text-end px-4">
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <button onclick="processStatus(@item.Id, 'Accepted')" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check me-1"></i>Accept
+                                        </button>
+                                        <button onclick="processStatus(@item.Id, 'Rejected')" class="btn btn-sm btn-danger ms-1">
+                                            <i class="fas fa-times me-1"></i>Reject
+                                        </button>
+                                    }
+                                    else if (item.Status == "Marks Updated")
+                                    {
+                                        <span class="text-success small fw-bold">
+                                            <i class="fas fa-check-circle me-1"></i>Marks Updated
+                                        </span>
+                                    }
+                                    else if (item.Status == "Rejected")
+                                    {
+                                        <span class="text-danger small fw-bold">
+                                            <i class="fas fa-times-circle me-1"></i>Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic">Processed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+
+    document.getElementById('adminSearch').addEventListener('keyup', function () {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelector("#adminTable tbody").rows;
+        for (let row of rows) {
+            let ht = row.cells[0].textContent.toUpperCase();
+            row.style.display = ht.includes(filter) ? "" : "none";
+        }
+    });
+
+    function processStatus(id, status) {
+        Swal.fire({
+            title: `Confirm ${status}?`,
+            text: `Are you sure you want to mark this application as ${status}?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: status === 'Accepted' ? '#198754' : '#dc3545',
+            confirmButtonText: 'Yes, proceed'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('/Revaluation/UpdateStatus', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': '@token'
+                    },
+                    body: `id=${id}&status=${status}`
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error('Network response was not ok');
+                    return res.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire('Updated!', `Application has been ${status}.`, 'success')
+                            .then(() => location.reload());
+                    } else {
+                        Swal.fire('Error', data.message || 'Failed to update status', 'error');
+                    }
+                })
+                .catch(err => {
+                    Swal.fire('Error', 'Something went wrong with the server request.', 'error');
+                });
+            }
+        });
+    }
+</script>

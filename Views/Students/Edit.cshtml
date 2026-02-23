@@ -1,0 +1,262 @@
+﻿@model StudentRegistrationApp.Models.StudentRegistrationModel
+
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<h2 class="text-center mb-4"><u>Edit Student</u></h2>
+
+<form asp-action="Edit" method="post" id="studentForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row g-3">
+        @* Personal Names *@
+        <div class="col-md-4">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="MiddleName" class="form-label"></label>
+            <input asp-for="MiddleName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+
+        @* Birth and Age *@
+        <div class="col-md-4">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" type="date" class="form-control" id="dob" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Age</label>
+            <input type="text" id="age" class="form-control" readonly />
+        </div>
+
+        @* Gender Selection *@
+        <div class="col-md-4">
+            <label class="form-label d-block">Gender</label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="Gender" value="Male" />
+                <label class="form-check-label">Male</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="Gender" value="Female" />
+                <label class="form-check-label">Female</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="Gender" value="Other" />
+                <label class="form-check-label">Other</label>
+            </div>
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+
+        @* Contact Info *@
+        <div class="col-md-4">
+            <label asp-for="HallTicketNumber" class="form-label"></label>
+            <input asp-for="HallTicketNumber" class="form-control" maxlength="10" />
+            <span asp-validation-for="HallTicketNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="MobileNumber" class="form-label"></label>
+            <input asp-for="MobileNumber" class="form-control" maxlength="10" />
+            <span asp-validation-for="MobileNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" type="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        @* Address Section *@
+        <div class="col-md-5">
+            <label asp-for="PermanentAddress" class="form-label"></label>
+            <textarea asp-for="PermanentAddress" id="PermanentAddress" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="PermanentAddress" class="text-danger"></span>
+        </div>
+        <div class="col-md-2 d-flex align-items-center justify-content-center">
+            <div class="form-check">
+                <input asp-for="SameAsPermanent" type="checkbox" class="form-check-input" id="sameAddress" />
+                <label class="form-check-label">Same as Permanent</label>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="CorrespondingAddress" class="form-label"></label>
+            <textarea asp-for="CorrespondingAddress" class="form-control" id="correspondingAddress" rows="2"></textarea>
+            <span asp-validation-for="CorrespondingAddress" class="text-danger"></span>
+        </div>
+
+        @* Location Dropdowns *@
+        <div class="col-md-4">
+            <label asp-for="District" class="form-label"></label>
+            <select asp-for="District" class="form-select" id="district">
+                <option value="">-- Select District --</option>
+                <option value="Bengaluru Urban">Bengaluru Urban</option>
+                <option value="Bengaluru Rural">Bengaluru Rural</option>
+                <option value="Mysuru">Mysuru</option>
+                <option value="Mandya">Mandya</option>
+                <option value="Hassan">Hassan</option>
+                <option value="Belagavi">Belagavi</option>
+                <option value="Dharwad">Dharwad</option>
+                <option value="Kalaburagi">Kalaburagi</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Taluk" class="form-label"></label>
+            <select asp-for="Taluk" class="form-select" id="taluk">
+                <option value="">-- Select Taluk --</option>
+            </select>
+        </div>
+    </div>
+
+    @* Education Table *@
+    <div class="col-12 mt-4">
+        <h5>Education Details</h5>
+        <table class="table table-bordered" id="educationTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>Qualification</th>
+                    <th>Institution</th>
+                    <th>Year of Passing</th>
+                    <th>Percentage</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.EducationDetails != null)
+                {
+                    var eduList = Model.EducationDetails.ToList();
+                    for (int i = 0; i < eduList.Count; i++)
+                    {
+                        <tr>
+                            <td><input name="EducationDetails[@i].Qualification" value="@eduList[i].Qualification" class="form-control" required /></td>
+                            <td><input name="EducationDetails[@i].Institution" value="@eduList[i].Institution" class="form-control" required /></td>
+                            <td><input name="EducationDetails[@i].YearOfPassing" type="number" value="@eduList[i].YearOfPassing" class="form-control" required /></td>
+                            <td><input name="EducationDetails[@i].Percentage" type="number" step="0.01" value="@eduList[i].Percentage" class="form-control" required /></td>
+                            <td><button type="button" class="btn btn-danger removeEdu">Delete</button></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        <button type="button" id="addEdu" class="btn btn-success mb-3">➕ Add Education</button>
+    </div>
+
+    <div class="col-12 text-end mt-3">
+        <button type="submit" class="btn btn-primary btn-lg">Update Student Profile</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            const taluksData = {
+                "Bengaluru Urban": ["Bengaluru North", "Bengaluru South", "Bengaluru East"],
+                "Bengaluru Rural": ["Devanahalli", "Doddaballapur"],
+                "Mysuru": ["Mysuru", "Nanjangud"],
+                "Mandya": ["Mandya", "Pandavapura"],
+                "Hassan": ["Hassan", "Sakleshpur"],
+                "Belagavi": ["Belagavi", "Chikkodi"],
+                "Dharwad": ["Dharwad", "Hubballi"],
+                "Kalaburagi": ["Kalaburagi", "Sedam"]
+            };
+
+            function loadTaluks(selectedTaluk) {
+                const district = $("#district").val();
+                const $talukSelect = $("#taluk");
+                $talukSelect.html('<option value="">-- Select Taluk --</option>');
+
+                if (taluksData[district]) {
+                    taluksData[district].forEach(t => {
+                        const isSelected = (t === selectedTaluk) ? "selected" : "";
+                        $talukSelect.append(`<option value="${t}" ${isSelected}>${t}</option>`);
+                    });
+                }
+            }
+
+            function calculateAge() {
+                const dobVal = $("#dob").val();
+                if (!dobVal) return;
+                const birthDate = new Date(dobVal);
+                const today = new Date();
+                let years = today.getFullYear() - birthDate.getFullYear();
+                let months = today.getMonth() - birthDate.getMonth();
+                let days = today.getDate() - birthDate.getDate();
+
+                if (days < 0) {
+                    months--;
+                    days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+                }
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                $("#age").val(`${years} years, ${months} months, ${days} days`);
+            }
+
+
+            const initialTaluk = "@Model.Taluk";
+            if ($("#district").val()) { loadTaluks(initialTaluk); }
+            calculateAge();
+
+
+            $("#district").on("change", function () { loadTaluks(null); });
+            $("#dob").on("change", calculateAge);
+
+
+            $("#sameAddress").on("change", function () {
+                if (this.checked) {
+                    $("#correspondingAddress").val($("#PermanentAddress").val()).prop("readonly", true);
+                } else {
+                    $("#correspondingAddress").val("").prop("readonly", false);
+                }
+            });
+
+            $("#PermanentAddress").on("input", function () {
+                if ($("#sameAddress").is(":checked")) {
+                    $("#correspondingAddress").val($(this).val());
+                }
+            });
+           let eduIndex = $("#educationTable tbody tr").length;
+            $("#addEdu").click(function () {
+                const row = `<tr>
+                    <td><input name="EducationDetails[${eduIndex}].Qualification" class="form-control" required /></td>
+                    <td><input name="EducationDetails[${eduIndex}].Institution" class="form-control" required /></td>
+                    <td><input name="EducationDetails[${eduIndex}].YearOfPassing" type="number" class="form-control" required /></td>
+                    <td><input name="EducationDetails[${eduIndex}].Percentage" type="number" step="0.01" class="form-control" required /></td>
+                    <td><button type="button" class="btn btn-danger removeEdu">❌</button></td>
+                </tr>`;
+                $("#educationTable tbody").append(row);
+                eduIndex++;
+            });
+
+            $(document).on("click", ".removeEdu", function () {
+                $(this).closest("tr").remove();
+            });
+
+            $("#studentForm").on("submit", function (e) {
+                const rowCount = $("#educationTable tbody tr").length;
+                if (rowCount === 0) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Missing Education',
+                        text: 'Please add at least one education record.',
+                        icon: 'warning',
+                        confirmButtonColor: '#0d6efd'
+                    });
+                    return false;
+                }
+                return true;
+            });
+        });
+    </script>
+}

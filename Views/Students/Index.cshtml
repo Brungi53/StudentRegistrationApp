@@ -1,0 +1,195 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>
+
+@{
+    ViewData["Title"] = "Students List";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4"><u>Registered Students</u></h2>
+
+    <div class="mb-3 d-flex justify-content-between">
+        <a asp-action="Create" class="btn btn-primary shadow-sm">➕ Register New Student</a>
+        <a asp-action="Attendance" class="btn btn-outline-dark">📅 View Attendance</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>Full Name</th>
+                    <th>DOB</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td>@($"{student.FirstName} {student.MiddleName} {student.LastName}".Trim())</td>
+                        <td>@(student.DateOfBirth == DateTime.MinValue ? "N/A" : student.DateOfBirth.ToString("dd/MM/yyyy"))</td>
+                        <td>
+                            @{
+                                if (student.DateOfBirth != DateTime.MinValue)
+                                {
+                                    var today = DateTime.Today;
+                                    int years = today.Year - student.DateOfBirth.Year;
+                                    if (today < student.DateOfBirth.AddYears(years)) years--;
+                                    <text>@years yrs</text>
+                                }
+                                else
+                                {
+
+                                    <text>N/A</text>
+                                }
+                            }
+                        </td>
+                        <td>@(student.Gender ?? "N/A")</td>
+                        <td>@(student.MobileNumber ?? "N/A")</td>
+                        <td>@(student.Email ?? "N/A")</td>
+                        <td class="text-center" style="white-space: nowrap;">
+                            <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <a asp-action="Details" asp-route-id="@student.Id" class="btn btn-sm btn-info">Details</a>
+                            <button type="button" class="btn btn-sm btn-danger btn-delete"
+                                    data-id="@student.Id"
+                                    data-name="@student.FirstName">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Hidden form for Deletion *@
+<form id="deleteForm" asp-action="DeleteConfirmed" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteId" />
+</form>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // Delete Logic
+            $(".btn-delete").on("click", function () {
+                const id = $(this).data("id");
+                const name = $(this).data("name");
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You are about to delete the record for " + name,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("#deleteId").val(id);
+                        $("#deleteForm").submit();
+                    }
+                });
+            });
+        });
+
+        // 1. Password Toggle (Fixes Eye Button)
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+
+        // 2. Refresh CAPTCHA
+        function refreshCaptcha() {
+            $.get('/Students/RefreshCaptcha', function (data) {
+                $("#captchaCodeBox").text(data);
+                $("input[name='CaptchaInput']").val("");
+            });
+        }
+
+        // 3. Verify Button Logic (Fixes Verify Button)
+        let serverOtp = "";
+        function sendOTP() {
+            const email = $("#email").val();
+            if (!email) {
+                Swal.fire('Error', 'Please enter an email first', 'error');
+                return;
+            }
+
+            $("#btnVerify").prop("disabled", true).text("Sending...");
+
+            $.ajax({
+                url: '/Students/SendOTP',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ Email: email }),
+                success: function (res) {
+                    if (res.success) {
+                        serverOtp = res.otp;
+                        $("#displayEmail").text(email);
+                        var myModal = new bootstrap.Modal(document.getElementById('otpModal'));
+                        myModal.show();
+                    } else {
+                        Swal.fire('Error', res.message, 'error');
+                    }
+                    $("#btnVerify").prop("disabled", false).text("Verify Email");
+                }
+            });
+        }
+
+        function verifyOtpLogic() {
+            const input = $("#otpInput").val();
+            if (input == serverOtp && serverOtp != "") {
+                Swal.fire('Success', 'Email Verified!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('otpModal')).hide();
+                $("#btnVerify").text("Verified ✓").addClass("btn-success").prop("disabled", true);
+                $("#btnSubmit").prop("disabled", false);
+            } else {
+                Swal.fire('Error', 'Invalid OTP code', 'error');
+            }
+        }
+
+        // 4. Registration Submission
+        function registerStudent() {
+            if ($("#password").val() !== $("#confirmPassword").val()) {
+                Swal.fire('Error', 'Passwords match fail', 'error');
+                return;
+            }
+
+            const payload = {
+                FullName: $("#fullName").val(),
+                MobileNumber: $("#mobile").val(),
+                Email: $("#email").val(),
+                Password: $("#password").val()
+            };
+
+            $.ajax({
+                url: '/Students/PostRegister',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire('Created', res.message, 'success').then(() => {
+                            window.location.href = '/Students/Details/' + res.studentId;
+                        });
+                    } else {
+                        Swal.fire('Failed', res.message, 'error');
+                    }
+                }
+            });
+        }
+    </script>
+}

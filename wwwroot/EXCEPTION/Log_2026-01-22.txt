@@ -1,0 +1,6 @@
+
+-----------------------------------------------------------
+Timestamp: 22-01-2026 10:19:55
+Message  : Unauthorized file upload attempt: Abhi_Profile (2).pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile) in C:\Users\CSG\source\repos\StudentRegistrationApp\Controllers\AssignmentController.cs:line 65
+-----------------------------------------------------------

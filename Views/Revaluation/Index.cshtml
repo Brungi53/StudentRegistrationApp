@@ -1,0 +1,222 @@
+﻿@{
+    ViewData["Title"] = "Student Revaluation";
+}
+
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Apply for Revaluation</h4>
+            <span class="badge bg-light text-primary">Fee: ₹500 per subject</span>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Enter Hall Ticket Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                        <input type="text" id="txtHallTicket" class="form-control" placeholder="e.g. Name@001">
+                        <button class="btn btn-primary" type="button" onclick="fetchMarks()">
+                            <i class="fas fa-search me-1"></i> Get Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultSection" style="display:none;">
+                <div class="table-responsive">
+                    <table class="table table-hover border align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 70px;">Select</th>
+                                <th>Subject Name</th>
+                                <th class="text-center">Current Marks</th>
+                                <th style="width: 200px;">Expected Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblMarksBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="row mt-4 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Upload Supporting Document</label>
+                        <input type="file" id="fileUpload" class="form-control shadow-sm">
+                        <div class="form-text text-muted">Upload mark sheet or answer script copy.</div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-success btn-lg px-5 shadow" onclick="reviewApplication()">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Review & Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<script>
+    const FEE_PER_SUBJECT = 500;
+
+    async function fetchMarks() {
+        const ht = document.getElementById('txtHallTicket').value;
+        if (!ht) {
+            Swal.fire("Field Required", "Please enter your Hall Ticket number", "warning");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/Revaluation/GetStudentMarks?hallTicket=${ht}`);
+            const data = await response.json();
+
+            const tbody = document.getElementById('tblMarksBody');
+            tbody.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                Swal.fire("No Records", "No marks found for this Hall Ticket.", "info");
+                document.getElementById('resultSection').style.display = 'none';
+                return;
+            }
+
+            data.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input subj-check"
+                                   data-name="${item.subjectName}"
+                                   data-current="${item.markValue}">
+                        </td>
+                        <td class="fw-bold text-secondary">${item.subjectName}</td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border p-2 fs-6">${item.markValue}</span>
+                        </td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control exp-marks"
+                                       placeholder="Max 100"
+                                       oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('resultSection').style.display = 'block';
+        } catch (error) {
+            Swal.fire("Error", "Could not connect to the server.", "error");
+        }
+    }
+
+    async function reviewApplication() {
+        const ht = document.getElementById('txtHallTicket').value;
+        const fileInput = document.getElementById('fileUpload');
+        const selectedRows = document.querySelectorAll('.subj-check:checked');
+
+        if (selectedRows.length === 0) {
+            Swal.fire("No Subjects Selected", "Please select at least one subject to apply for revaluation.", "warning");
+            return;
+        }
+
+        if (!fileInput.files[0]) {
+            Swal.fire("File Required", "Please upload a supporting document.", "warning");
+            return;
+        }
+
+        let summaryHtml = `
+            <div class="text-start">
+                <p><strong>Hall Ticket:</strong> ${ht}</p>
+                <table class="table table-sm table-bordered mt-2">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Subject</th>
+                            <th class="text-center">Current</th>
+                            <th class="text-center">Expected</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+        const submissionData = {
+            HallTicket: ht,
+            DocumentPath: "path_to_be_set_on_server",
+            SelectedSubjects: []
+        };
+
+        let isValid = true;
+        selectedRows.forEach(row => {
+            const parentTr = row.closest('tr');
+            const expMarks = parentTr.querySelector('.exp-marks').value;
+
+            if (!expMarks) {
+                isValid = false;
+                return;
+            }
+
+            const subName = row.getAttribute('data-name');
+            const currMarks = row.getAttribute('data-current');
+
+            summaryHtml += `
+                <tr>
+                    <td>${subName}</td>
+                    <td class="text-center">${currMarks}</td>
+                    <td class="text-center text-primary fw-bold">${expMarks}</td>
+                </tr>`;
+
+            submissionData.SelectedSubjects.push({
+                SubjectName: subName,
+                CurrentMarks: currMarks,
+                ExpectedMarks: parseInt(expMarks)
+            });
+        });
+
+        if (!isValid) {
+            Swal.fire("Incomplete Data", "Please enter expected marks for all selected subjects.", "error");
+            return;
+        }
+
+        const totalAmount = submissionData.SelectedSubjects.length * FEE_PER_SUBJECT;
+        summaryHtml += `
+                    </tbody>
+                </table>
+                <div class="alert alert-info py-2 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-uppercase">Total Fee Payable:</span>
+                    <span class="fs-4 fw-bold text-danger">₹${totalAmount.toFixed(2)}</span>
+                </div>
+            </div>`;
+
+
+        Swal.fire({
+            title: 'Review Application Summary',
+            html: summaryHtml,
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#d33',
+            confirmButtonText: '<i class="fas fa-credit-card me-2"></i>Pay & Submit',
+            width: '600px'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Processing...',
+                    text: 'Please do not refresh the page',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+
+                const response = await fetch('/Revaluation/SubmitApplication', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(submissionData)
+                });
+
+                if (response.ok) {
+                    Swal.fire("Payment Successful!", "Your revaluation application has been submitted.", "success")
+                        .then(() => location.reload());
+                } else {
+                    Swal.fire("Submission Failed", "There was an error processing your payment.", "error");
+                }
+            }
+        });
+    }
+</script>

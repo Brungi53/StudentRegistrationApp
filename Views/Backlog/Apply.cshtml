@@ -1,0 +1,182 @@
+﻿@{
+    ViewData["Title"] = "Apply Backlog Exam";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-dark text-white p-3 border-0">
+                    <h6 class="mb-0"><i class="fas fa-filter me-2"></i>Selection Criteria</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Step 1: Choose Student</label>
+                        <select id="studentId" class="form-select form-select-lg">
+                            <option value="">-- Select Student --</option>
+                            @foreach (var student in ViewBag.StudentList)
+                            {
+                                <option value="@student.Id">@student.FullName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Step 2: Choose Semester</label>
+                        <select id="semSelect" class="form-select" onchange="loadSubjects(this.value)">
+                            <option value="">-- Choose Semester --</option>
+                            @foreach (var sem in ViewBag.SemesterList)
+                            {
+                                <option value="@sem.Id">@sem.SemesterName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div id="selectionSummary" class="bg-light p-3 rounded border" style="display:none;">
+                        <p class="small fw-bold mb-2">Selection Summary</p>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Selected:</span>
+                            <span id="countDisplay" class="fw-bold text-primary">0 Subjects</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Total:</span>
+                            <span id="totalDisplay" class="fw-bold text-success">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white p-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">Available Subjects</h6>
+                    <button onclick="submitBacklog()" id="btnSubmit" class="btn btn-primary btn-sm px-4 rounded-pill" disabled>
+                        Apply for Exam
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4" style="width: 80px;">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="selectAll" onclick="toggleAll(this)">
+                                        </div>
+                                    </th>
+                                    <th>Subject Details</th>
+                                    <th class="text-end pe-4">Exam Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectContainer">
+                                <tr>
+                                    <td colspan="3" class="text-center py-5">
+                                        <i class="fas fa-book-open fa-2x text-light mb-3 d-block"></i>
+                                        <span class="text-muted">Please select a semester to load subjects.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedSubjects = [];
+
+        function loadSubjects(semId) {
+            if (!semId) {
+                $('#subjectContainer').html('<tr><td colspan="3" class="text-center py-5 text-muted">Please select a semester.</td></tr>');
+                return;
+            }
+
+            $.get('/Backlog/GetSubjectsBySemester', { semesterId: semId }, function (data) {
+                let html = '';
+                if (data.length === 0) {
+                    html = '<tr><td colspan="3" class="text-center py-5">No subjects found for this semester.</td></tr>';
+                } else {
+                    data.forEach(sub => {
+                        html += `
+                        <tr>
+                            <td class="ps-4">
+                                <div class="form-check">
+                                    <input class="form-check-input sub-check" type="checkbox" value="${sub.Id}" data-price="${sub.Amount}" onchange="updateSummary()">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold">${sub.SubjectName}</div>
+                                <div class="text-muted small">ID: SUB-${sub.Id}</div>
+                            </td>
+                            <td class="text-end pe-4 fw-bold text-dark">₹${sub.Amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                        </tr>`;
+                    });
+                }
+                $('#subjectContainer').html(html);
+                updateSummary();
+            });
+        }
+
+        function toggleAll(source) {
+            const checkboxes = document.querySelectorAll('.sub-check');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const checks = $('.sub-check:checked');
+            const count = checks.length;
+            let total = 0;
+
+            checks.each(function() {
+                total += parseFloat($(this).data('price'));
+            });
+
+            $('#countDisplay').text(count + ' Subjects');
+            $('#totalDisplay').text('₹' + total.toLocaleString('en-IN', {minimumFractionDigits: 2}));
+            
+            if(count > 0) {
+                $('#selectionSummary').fadeIn();
+                $('#btnSubmit').prop('disabled', false);
+            } else {
+                $('#selectionSummary').fadeOut();
+                $('#btnSubmit').prop('disabled', true);
+            }
+        }
+
+               function submitBacklog() {
+            const studentId = $('#studentId').val();
+            const subjectIds = $('.sub-check:checked').map(function() {
+                return parseInt($(this).val());
+            }).get();
+
+            if (!studentId) {
+                Swal.fire('Error', 'Please select a student first.', 'error');
+                return;
+            }
+
+            $.post('/Backlog/SubmitBacklog', { studentId: studentId, subjectIds: subjectIds }, function (res) {
+                if (res.success) {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: res.message,
+                        icon: 'success',
+                        confirmButtonText: 'Go to Exam Payment'
+                    }).then((result) => {
+                        
+                        window.location.href = '/Exam/Apply/' + studentId;
+                    });
+                } else {
+                    Swal.fire('Error', res.message, 'error');
+                }
+            });
+        
+        }
+    </script>
+}

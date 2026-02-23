@@ -1,0 +1,451 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Student Fee Payments";
+}
+
+<style>
+    .sfee-header h2 {
+        font-weight: 800;
+        font-size: 1.8rem;
+        color: #0f172a;
+    }
+
+    .sfee-header p {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .stat-card {
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+        .stat-card .s-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card .s-lbl {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 4px;
+        }
+
+    .card-green {
+        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    }
+
+    .card-red {
+        background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    }
+
+    .card-blue {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    }
+
+    .card-amber {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    }
+
+    .v-green {
+        color: #059669;
+    }
+
+    .v-red {
+        color: #e11d48;
+    }
+
+    .v-blue {
+        color: #2563eb;
+    }
+
+    .v-amber {
+        color: #d97706;
+    }
+
+    .filter-bar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .table thead th {
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px 16px;
+        border: none;
+        font-weight: 600;
+    }
+
+    .table tbody td {
+        padding: 13px 16px;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .student-group-header {
+        background: #f8fafc;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e2e8f0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sname {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.95rem;
+    }
+
+    .sht {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-left: 8px;
+    }
+
+    .badge-paid {
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: #fee2e2;
+        color: #b91c1c;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .btn-mark-paid {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 5px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .btn-mark-paid:hover {
+            opacity: 0.85;
+        }
+
+    .btn-mark-all {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+        .btn-mark-all:hover {
+            opacity: 0.85;
+        }
+
+    .paid-on {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 3rem;
+        color: #94a3b8;
+    }
+
+        .no-data i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+    .progress-mini {
+        height: 6px;
+        border-radius: 10px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 4px;
+        width: 120px;
+    }
+
+    .progress-mini-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #3b82f6);
+        border-radius: 10px;
+        transition: width 0.3s;
+    }
+</style>
+
+<div class="sfee-header mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h2><i class="fas fa-users me-2 text-primary"></i> Student Fee Payments</h2>
+            <p>Track and mark fee payment status for each promoted student.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fas fa-arrow-left me-1"></i> Fee Structure
+        </a>
+    </div>
+</div>
+
+@* ── Alerts ── *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* ── Stats Cards ── *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card card-blue">
+            <div class="s-val v-blue">@ViewBag.TotalFees</div>
+            <div class="s-lbl">Total Records</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card-green">
+            <div class="s-val v-green">@ViewBag.PaidCount</div>
+            <div class="s-lbl">Paid</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card-red">
+            <div class="s-val v-red">@ViewBag.UnpaidCount</div>
+            <div class="s-lbl">Pending</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card-amber">
+            <div class="s-val v-amber">₹@(((decimal)ViewBag.UnpaidAmount).ToString("N0"))</div>
+            <div class="s-lbl">Outstanding</div>
+        </div>
+    </div>
+</div>
+
+@* ── Filters ── *@
+<div class="filter-bar">
+    <form method="get" asp-action="StudentFees"
+          class="d-flex align-items-center gap-2 flex-wrap w-100">
+        <select name="semesterId" class="form-select form-select-sm w-auto"
+                onchange="this.form.submit()">
+            <option value="">All Semesters</option>
+            @foreach (var sem in ViewBag.Semesters)
+            {
+                <option value="@sem.Id"
+                        selected="@(ViewBag.SelectedSem != null && ViewBag.SelectedSem == sem.Id ? "selected" : null)">
+                    @sem.SemesterName
+                </option>
+            }
+        </select>
+        <input type="text" name="search" value="@ViewBag.Search"
+               class="form-control form-control-sm"
+               style="max-width:220px;"
+               placeholder="Search name / hall ticket..." />
+        <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">
+            <i class="fas fa-search me-1"></i> Search
+        </button>
+        @if (ViewBag.SelectedSem != null || !string.IsNullOrEmpty((string)ViewBag.Search))
+        {
+            <a asp-action="StudentFees" class="btn btn-sm btn-outline-secondary rounded-pill">
+                <i class="fas fa-times me-1"></i> Clear
+            </a>
+        }
+    </form>
+</div>
+
+@* ── Student Fee Groups ── *@
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="no-data">
+            <i class="fas fa-inbox"></i>
+            <div class="fw-bold">No fee records found.</div>
+            <div class="small mt-1 text-muted">
+                Fee records are created automatically when students are promoted
+                via the Semester Promotion page.
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var grouped = Model
+        .GroupBy(f => new
+        {
+            HT = (string)f.HallTicket,
+            SemId = (int)f.SemesterId
+        })
+        .OrderBy(g => g.Key.SemId)
+        .ThenBy(g => g.Key.HT);
+
+    foreach (var group in grouped)
+    {
+        var first = group.First();
+        bool anyUnpaid = group.Any(f => (int)f.IsPaid == 0);
+        decimal gTotal = group.Sum(f => (decimal)f.Amount);
+        decimal gPaid = group.Where(f => (int)f.IsPaid == 1).Sum(f => (decimal)f.Amount);
+        int pct = gTotal > 0 ? (int)(gPaid / gTotal * 100) : 0;
+
+        <div class="table-wrap">
+
+            @* Student group header *@
+            <div class="student-group-header">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="sname">@first.StudentName</span>
+                        <span class="sht">@first.HallTicket</span>
+                    </div>
+                    <span class="badge bg-secondary" style="font-size:0.72rem;">
+                        @first.SemesterName
+                    </span>
+                    <div>
+                        <div style="font-size:0.75rem;color:#64748b;">
+                            ₹@gPaid.ToString("N0") / ₹@gTotal.ToString("N0") paid (@pct%)
+                        </div>
+                        <div class="progress-mini">
+                            <div class="progress-mini-bar" style="width:@pct%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    @if (anyUnpaid)
+                    {
+                        @* Mark All Paid button *@
+                        <form method="post" asp-action="MarkAllPaid" class="d-inline"
+                              onsubmit="return confirm('Mark ALL pending fees for @first.StudentName as Paid?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="hallTicket" value="@first.HallTicket" />
+                            <input type="hidden" name="semesterId" value="@first.SemesterId" />
+                            <button type="submit" class="btn-mark-all">
+                                <i class="fas fa-check-double me-1"></i> Mark All Paid
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="badge-paid">
+                            <i class="fas fa-check-circle me-1"></i> Fully Paid
+                        </span>
+                    }
+                </div>
+            </div>
+
+            @* Fee rows table *@
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Fee Component</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Paid On</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fee in group.OrderBy(f => f.FeeName))
+                    {
+                        <tr>
+                            <td><strong>@fee.FeeName</strong></td>
+                            <td class="text-end fw-semibold">
+                                ₹ @(((decimal)fee.Amount).ToString("N0"))
+                            </td>
+                            <td class="text-center">
+                                @if ((int)fee.IsPaid == 1)
+                                {
+                                    <span class="badge-paid">
+                                        <i class="fas fa-check-circle me-1"></i> Paid
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-pending">
+                                        <i class="fas fa-hourglass-half me-1"></i> Pending
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center paid-on">
+                                @if (fee.PaidAt != null)
+                                {
+                                    @(((DateTime)fee.PaidAt).ToString("dd MMM yyyy"))
+                                    <br />
+                                    <span style="font-size:0.7rem;">
+                                        @(((DateTime)fee.PaidAt).ToString("hh:mm tt"))
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if ((int)fee.IsPaid == 0)
+                                {
+                                    @* Mark single fee as paid *@
+                                    <form method="post" asp-action="MarkPaid" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@fee.Id" />
+                                        <input type="hidden" name="semesterId" value="@fee.SemesterId" />
+                                        <button type="submit" class="btn-mark-paid">
+                                            <i class="fas fa-check me-1"></i> Mark Paid
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">
+                                        <i class="fas fa-check text-success me-1"></i> Done
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    }
+}

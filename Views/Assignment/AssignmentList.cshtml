@@ -1,0 +1,90 @@
+﻿@model IEnumerable<dynamic>
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center py-4">
+            <h3 class="mb-0">Upload Students Assignment </h3>
+        </div>
+        <div class="card-body p-5">
+
+            <form asp-action="AssignmentUpload" method="post" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">1. Select Student</label>
+                    <select id="studentDropdown" name="studentId" class="form-select" required onchange="handleSelection(this.value)">
+                        <option value="">-- Select Student --</option>
+                        @foreach (var s in Model)
+                        {
+                            bool hasFile = !string.IsNullOrEmpty(s.FilePath);
+                            <option value="@s.Id" data-exists="@hasFile.ToString().ToLower()">
+                                @s.FirstName @s.LastName @(hasFile ? " (File Uploaded)" : "")
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div id="uploadFields">
+                    <input type="file" name="assignmentFile" class="form-control mb-3" required />
+                    <button type="submit" class="btn btn-primary w-100">UPLOAD NOW</button>
+                </div>
+
+                <div id="existsWarning" class="alert alert-success mt-3" style="display:none;">
+                    Assignment already uploaded for this student.
+                </div>
+            </form>
+
+            <div id="historySection" class="mt-5" style="display:none;">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Preview</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr id="row-@item.Id" class="student-row" style="display:none;">
+                                <td>@item.FirstName @item.LastName</td>
+                                <td>@(string.IsNullOrEmpty(item.FilePath) ? "Pending" : "Completed")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.FilePath))
+                                    {
+                                        <img src="~/uploads/assignments/@item.FilePath" width="100" />
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.FilePath))
+                                    {
+                                        <form asp-action="DeleteAssignment" method="post">
+                                            <input type="hidden" name="studentId" value="@item.Id" />
+                                            <button class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function handleSelection(id) {
+            const opt = document.getElementById('studentDropdown').selectedOptions[0];
+            const exists = opt.getAttribute('data-exists') === 'true';
+
+            document.getElementById('historySection').style.display = id ? 'block' : 'none';
+            document.querySelectorAll('.student-row').forEach(r => r.style.display = 'none');
+
+            if(id) document.getElementById('row-' + id).style.display = '';
+
+            document.getElementById('uploadFields').style.display = exists ? 'none' : 'block';
+            document.getElementById('existsWarning').style.display = exists ? 'block' : 'none';
+        }
+    </script>
+}

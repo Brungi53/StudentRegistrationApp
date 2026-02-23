@@ -1,0 +1,277 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>
+
+<style>
+    .attendance-header {
+        background: linear-gradient(135deg, #212529 0%, #343a40 100%);
+        border-bottom: 3px solid #0d6efd;
+    }
+
+    #clockTime {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-width: 110px;
+        display: inline-block;
+    }
+
+    .pulse-warning {
+        animation: pulse-red 2s infinite;
+    }
+
+    @@keyframes pulse-red {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+            background-color: #dc3545;
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0" style="border-radius: 15px;">
+        <div class="card-header attendance-header text-white d-flex justify-content-between align-items-center" style="border-radius: 15px 15px 0 0; padding: 1rem;">
+
+            <div id="liveClock" class="d-flex flex-column border-end pe-3 me-3 border-secondary">
+                <span id="clockTime" class="fw-bold fs-4" style="line-height: 1;">--:--:--</span>
+                <span id="clockDay" class="small text-info text-uppercase fw-bold" style="letter-spacing: 1px;">Day</span>
+            </div>
+
+            <h3 class="mb-0 flex-grow-1">
+                <i class="fas fa-calendar-check me-2"></i> Attendance Details
+            </h3>
+
+            <div class="text-end">
+                <span class="badge bg-primary p-2 shadow-sm" style="font-size: 0.9rem;">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    @DateTime.Parse(ViewBag.SelectedDate).ToString("dd MMM yyyy")
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body bg-light">
+            <form asp-controller="Attendance" asp-action="Index" method="get" class="row g-3 mb-4 p-3 bg-white shadow-sm mx-1" style="border-radius: 10px;">
+                <div class="col-md-4">
+                    <label class="small fw-bold text-muted">Search Student</label>
+                    <input type="text" name="searchString" class="form-control" placeholder="Name or HallTicket..." value="@Context.Request.Query["searchString"]" />
+                </div>
+                <div class="col-md-4">
+                    <label class="small fw-bold text-muted">Select Date</label>
+                    <input type="date" name="searchDate" class="form-control" value="@ViewBag.SelectedDate" onchange="this.form.submit()" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                    <a asp-controller="Attendance" asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle bg-white">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Jan-Feb %</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var att = item.Attendances.FirstOrDefault(a => a.Date.Date == DateTime.Parse(ViewBag.SelectedDate).Date);
+                            bool isLate = att?.CheckIn?.TimeOfDay > new TimeSpan(10, 0, 0);
+
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-primary">@item.FirstName @item.LastName</div>
+                                    <div class="text-muted small">@item.HallTicketNumber</div>
+                                </td>
+
+                                <td>
+                                    @(att?.CheckIn?.ToString("hh:mm tt") ?? "--:--")
+                                    @if (isLate)
+                                    {
+                                        <br />
+                                
+                                        <small class="badge bg-danger" style="font-size:0.6rem">LATE</small>
+                                    }
+                                </td>
+
+                                <td>
+                                    @(att?.CheckOut?.ToString("hh:mm tt") ?? "--:--")
+                                </td>
+
+                                <td>
+                                    @if (att?.CheckIn != null && att?.CheckOut != null)
+                                    {
+                                        var diff = att.CheckOut.Value - att.CheckIn.Value;
+                                        <span class="fw-bold">@($"{diff.Hours}h {diff.Minutes}m")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (att == null)
+                                    {
+                                        <span class="badge bg-secondary">Absent</span>
+                                    }
+                                    else if (att.CheckOut == null)
+                                    {
+                                        var durationOnSite = DateTime.Now - att.CheckIn.Value;
+                                        if (durationOnSite.TotalHours >= 8)
+                                        {
+                                            <span class="badge bg-danger pulse-warning">Shift Overdue</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">On-Site</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        
+                                        var totalDuration = att.CheckOut.Value - att.CheckIn.Value;
+
+                                        if (totalDuration.TotalHours >= 8)
+                                        {
+                                            <span class="badge bg-success">Present</span>
+                                        }
+                                        else
+                                        {
+                                           
+                                            <span class="badge bg-info text-dark" title="Only @totalDuration.Hours h @totalDuration.Minutes m completed">
+                                                Short Duration
+                                            </span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        
+                                        var janFebDays = item.Attendances.Count(a => a.Date.Month == 1 || a.Date.Month == 2);
+                                        double totalWorkDays = 34.0; 
+                                        double percentage = (janFebDays / totalWorkDays) * 100;
+                                        if (percentage > 100) percentage = 100;
+
+                                        string progressColor = percentage < 75 ? "bg-danger" : "bg-success";
+                                    }
+                                    <div class="d-flex align-items-center" title="@janFebDays days recorded">
+                                        <div class="progress flex-grow-1 me-2" style="height: 8px; width: 60px;">
+                                            <div class="progress-bar @progressColor" role="progressbar"
+                                                 style="width: @percentage%;" aria-valuenow="@percentage"
+                                                 aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <span class="small fw-bold @(percentage < 75 ? "text-danger" : "text-success")">
+                                            @percentage.ToString("0")%
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        @if (ViewBag.SelectedDate == DateTime.Today.ToString("yyyy-MM-dd"))
+                                        {
+                                            if (att == null)
+                                            {
+                                                <form asp-controller="Attendance" asp-action="CheckIn" method="post" class="m-0">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="studentId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Check In</button>
+                                                </form>
+                                            }
+                                            else if (att.CheckOut == null)
+                                            {
+                                                <form asp-controller="Attendance" asp-action="CheckOut" method="post" class="m-0">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="studentId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-danger">Check Out</button>
+                                                </form>
+                                            }
+                                        }
+                                        <button type="button" class="btn btn-sm btn-outline-info" onclick="showHistory(@item.Id, '@item.FirstName')">
+                                            <i class="fas fa-history"></i> History
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal remains the same *@
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="modalTitle">Attendance Report</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="historyBody"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            document.getElementById('clockTime').innerText = now.toLocaleTimeString([], timeOptions);
+            const dayOptions = { weekday: 'long' };
+            document.getElementById('clockDay').innerText = now.toLocaleDateString([], dayOptions);
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function showHistory(studentId, name) {
+            $('#modalTitle').text('Attendance Report: ' + name);
+            $('#historyBody').html(`
+                <div class="text-center p-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Fetching records...</p>
+                </div>
+            `);
+            $('#historyModal').modal('show');
+            const now = new Date();
+            changeMonth(studentId, now.getMonth() + 1, now.getFullYear());
+        }
+
+        function changeMonth(studentId, month, year) {
+            $('#historyBody').css('opacity', '0.5');
+            $.ajax({
+                
+                url: '/Attendance/MonthlyCalendar',
+                data: {
+                    studentId: studentId,
+                    month: month,
+                    year: year
+                },
+                success: function (data) {
+                    $('#historyBody').css('opacity', '1').html(data);
+                },
+                error: function (xhr) {
+                    $('#historyBody').css('opacity', '1').html(`
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> Could not load history. (Status: ${xhr.status})
+                        </div>
+                    `);
+                }
+            });
+        }
+    </script>
+}

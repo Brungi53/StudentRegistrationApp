@@ -1,0 +1,205 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>
+
+@{
+    ViewData["Title"] = "Advanced Student Dashboard";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        background: #f8fafc;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Search Bar Styling */
+    .glass-search {
+        background: white;
+        border-radius: 50px;
+        padding: 8px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+        .glass-search:focus-within {
+            border-color: #6366f1;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+        }
+
+    /* Grid Table Styling */
+    .data-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .table thead th {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 1.25rem 1rem;
+        border: none;
+    }
+
+    .table tbody td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+        color: #1e293b;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .profile-avatar {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        border-radius: 12px;
+    }
+
+    .badge-edu {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #d1fae5;
+    }
+
+    .badge-work {
+        background: #eef2ff;
+        color: #4338ca;
+        border: 1px solid #e0e7ff;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: 0.2s;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        background: white;
+    }
+
+        .action-btn:hover {
+            background: #f8fafc;
+            color: #6366f1;
+            border-color: #6366f1;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-6 fw-bold mb-3" style="color: #0f172a;">
+            Student <span style="color: #6366f1;">Details</span> Data
+        </h1>
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <form asp-action="Dashboard" method="get" class="glass-search d-flex align-items-center">
+                    <i class="fas fa-search text-muted ms-3"></i>
+                    <input type="text" name="searchString" class="form-control border-0 shadow-none bg-transparent ps-3" placeholder="Search by name, ID, or district..." value="@Context.Request.Query["searchString"]">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-600 shadow-sm">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="data-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Student Profile</th>
+                            <th>Hall Ticket & Contact</th>
+                            <th> Qualification</th>
+                            <th>Current Experience</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="profile-avatar me-3">
+                                            @student.FirstName[0]@student.LastName[0]
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@student.FirstName @student.LastName</div>
+                                            <div class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i>@student.District</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-600 text-indigo small">@student.HallTicketNumber</div>
+                                    <div class="text-muted smaller">@student.Email</div>
+                                </td>
+                                <td>
+                                    @{
+                                        var latestEdu = student.EducationDetails?.OrderByDescending(e => e.YearOfPassing).FirstOrDefault();
+                                        if (latestEdu != null)
+                                        {
+                                            <span class="badge badge-edu rounded-pill px-2 py-1 mb-1">@latestEdu.Qualification</span>
+                                            <div class="smaller text-muted">@latestEdu.Institution (@latestEdu.Percentage%)</div>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted smaller italic">No Records</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var latestWork = student.WorkExperiences?.OrderByDescending(w => w.StartDate).FirstOrDefault();
+                                        if (latestWork != null)
+                                        {
+                                            <span class="badge badge-work rounded-pill px-2 py-1 mb-1">@latestWork.Position</span>
+                                            <div class="smaller text-muted">at @latestWork.Company</div>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge bg-light text-muted rounded-pill smaller">Fresh Graduate</span>
+                                        }
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="@Url.Action("Details", new { id = student.Id })" class="action-btn" title="View Profile">
+                                        <i class="far fa-eye"></i>
+                                    </a>
+                                   
+                                    <a href="@Url.Action("DownloadStudentPdf", "Students", new { id = student.Id })" class="action-btn" title="Download PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <img src="https://illustrations.popsy.co/gray/data-report.svg" style="width: 250px;" class="mb-4 opacity-75">
+            <h4 class="fw-bold text-slate">No results for your search</h4>
+            <p class="text-muted">Double-check the spelling or try searching by Hall Ticket Number.</p>
+            <a href="@Url.Action("Dashboard")" class="btn btn-outline-primary rounded-pill px-4 mt-2">Clear All Filters</a>
+        </div>
+    }
+</div>

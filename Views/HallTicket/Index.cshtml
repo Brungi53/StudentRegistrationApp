@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Hall Ticket Download";
+}
+
+<div class="container mt-5">
+    <div class="mx-auto" style="max-width: 600px;">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm border-start border-4 border-danger" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-circle me-3 fa-2x"></i>
+                    <div>
+                        <strong>Access Denied!</strong><br />
+                        @TempData["ErrorMessage"]
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    </div>
+
+    <div class="card shadow-lg mx-auto" style="max-width: 600px; border-radius: 15px;">
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h4 class="mb-0"><i class="fas fa-id-card me-2"></i>Download Student Hall Ticket</h4>
+        </div>
+        <div class="card-body p-5">
+            <form asp-action="GenerateTicket" method="post" target="_blank">
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-secondary">Search & Select Student:</label>
+                    <select name="studentEmail" class="form-select form-select-lg border-primary" required>
+                        <option value="">-- Choose Approved Student --</option>
+                        @foreach (var student in (List<SelectListItem>)ViewBag.StudentList)
+                        {
+                            <option value="@student.Value">@student.Text</option>
+                        }
+                    </select>
+                    <div class="form-text mt-2 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> Only students with 'Approved' status .
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg shadow">
+                        <i class="fas fa-file-pdf me-2"></i> Generate Hall Ticket
+                    </button>
+                    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Admin Dashboard
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+function validateAndDownload() {
+    const email = $('#studentSelect').val(); 
+
+    $.get('/HallTicket/CheckStatus', { email: email }, function(data) {
+        if (data.allowed) {
+            $('#yourFormId').submit(); 
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Access Denied',
+                text: data.message,
+                confirmButtonColor: '#d33'
+            });
+        }
+    });
+}
+</script>

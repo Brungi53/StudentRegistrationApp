@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Track Revaluation Result";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="mb-0"><i class="fas fa-search-location me-2"></i>Track Your Application</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="input-group mb-4">
+                        <input type="text" id="studentHT" class="form-control form-control-lg" placeholder="Enter Hall Ticket Number">
+                        <button class="btn btn-info text-white px-4" onclick="checkMyStatus()">Check Result</button>
+                    </div>
+
+                    <div id="statusResult" style="display:none;">
+                        <h5 class="text-secondary mb-3">Application History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover border">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th class="text-center">Expected</th>
+                                        <th class="text-center">Status</th>
+                                        <th>Applied On</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statusTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    async function checkMyStatus() {
+        const ht = document.getElementById('studentHT').value;
+        if (!ht) {
+            Swal.fire("Enter Hall Ticket", "", "warning");
+            return;
+        }
+
+        const response = await fetch(`/Revaluation/GetApplicationStatus?hallTicket=${ht}`);
+        const data = await response.json();
+
+        const tbody = document.getElementById('statusTableBody');
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+            Swal.fire("No Applications Found", "We couldn't find any revaluation requests for this Hall Ticket.", "info");
+            document.getElementById('statusResult').style.display = 'none';
+            return;
+        }
+    data.forEach(item => {
+        let badge = '';
+       
+        if(item.Status === 'Pending')
+            badge = '<span class="badge bg-warning text-dark">Processing</span>';
+        else if(item.Status === 'Accepted')
+            badge = '<span class="badge bg-success">Marks Updated</span>';
+        else
+            badge = '<span class="badge bg-danger">Rejected</span>';
+
+      
+        const dateVal = item.CreatedAt ? new Date(item.CreatedAt).toLocaleDateString() : "N/A";
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${item.SubjectName || 'N/A'}</td>
+                <td class="text-center fw-bold">${item.ExpectedMarks || '0'}</td>
+                <td class="text-center">${badge}</td>
+                <td>${dateVal}</td>
+            </tr>
+        `;
+    });
+        document.getElementById('statusResult').style.display = 'block';
+    }
+</script>

@@ -1,0 +1,692 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Admin Login";
+}
+
+<style>
+    :root {
+        --primary: #0f172a;
+        --primary-light: #1e293b;
+        --accent: #38bdf8;
+        --accent-hover: #0ea5e9;
+        --soft-bg: #f8fafc;
+        --input-border: #e2e8f0;
+        --text-muted: #64748b;
+        --success: #10b981;
+        --danger: #ef4444;
+    }
+
+
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #fff;
+        font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, system-ui, sans-serif;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .split-container {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+    }
+
+
+    .brand-side {
+        flex: 1.2;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 80px;
+        position: relative;
+        color: white;
+        overflow: hidden;
+    }
+
+
+        .brand-side::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .brand-side::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -15%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 15s ease-in-out infinite reverse;
+        }
+
+
+    .grid-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+        background-size: 50px 50px;
+        opacity: 0.5;
+    }
+
+    .brand-content {
+        position: relative;
+        z-index: 2;
+        max-width: 520px;
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .brand-logo {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .logo-icon {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, var(--accent), #0ea5e9);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 16px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-headline {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 24px;
+        letter-spacing: -2px;
+        background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .brand-subline {
+        font-size: 1.15rem;
+        color: #94a3b8;
+        line-height: 1.7;
+        margin-bottom: 40px;
+    }
+
+
+    .feature-badges {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+    }
+
+    .badge-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(56, 189, 248, 0.1);
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+        .badge-item i {
+            color: var(--accent);
+        }
+
+
+    .login-side {
+        flex: 1;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        position: relative;
+    }
+
+
+        .login-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.03) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+    .form-wrapper {
+        width: 100%;
+        /* Reduced from 440px to 360px */
+        max-width: 360px;
+        animation: slideInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .login-side {
+        flex: 0.8; /* Reduced from 1 to 0.8 to give brand side more room */
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px; /* Reduced padding */
+        position: relative;
+    }
+
+    .input-field {
+        width: 100%;
+        /* Slightly smaller padding for a tighter look */
+        padding: 12px 16px 12px 48px;
+        background: #f8fafc;
+        border: 2px solid var(--input-border);
+        border-radius: 10px; /* Slightly tighter corners */
+        font-size: 0.95rem;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #475569;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 14px 16px 14px 48px;
+        background: #f8fafc;
+        border: 2px solid var(--input-border);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: var(--primary);
+    }
+
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+            transform: translateY(-1px);
+        }
+
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        transition: color 0.3s;
+        pointer-events: none;
+    }
+
+    .input-field:focus + .input-icon {
+        color: var(--accent);
+    }
+
+    .pass-container {
+        position: relative;
+    }
+
+    .eye-btn {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #94a3b8;
+        transition: color 0.3s;
+        padding: 8px;
+        z-index: 2;
+    }
+
+        .eye-btn:hover {
+            color: var(--accent);
+        }
+
+    .remember-forgot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-wrapper label {
+            font-size: 0.875rem;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+        }
+
+    .forgot-link {
+        font-size: 0.875rem;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+        .forgot-link:hover {
+            color: var(--accent-hover);
+        }
+
+    .btn-submit {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 16px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-top: 8px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-submit:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-submit:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-submit i {
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s;
+        }
+
+        .btn-submit:hover i {
+            transform: translateX(4px);
+        }
+
+
+    .alert {
+        animation: slideDown 0.4s ease-out;
+        border-left: 4px solid var(--danger);
+        background: rgba(239, 68, 68, 0.08);
+    }
+
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 28px 0;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--input-border);
+        }
+
+
+    .brand-footer {
+        position: absolute;
+        bottom: 40px;
+        left: 80px;
+        right: 80px;
+        font-size: 0.8rem;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .footer-links {
+        display: flex;
+        gap: 20px;
+    }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .footer-links a:hover {
+                color: var(--accent);
+            }
+
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0) scale(1);
+        }
+
+        50% {
+            transform: translateY(-30px) scale(1.05);
+        }
+    }
+
+
+    .btn-submit.loading {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+        .btn-submit.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+    @@keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+
+    @@media (max-width: 992px) {
+        .brand-side {
+            display: none;
+        }
+
+        .login-side {
+            background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
+            padding: 20px;
+        }
+
+        .form-wrapper {
+            max-width: 100%;
+        }
+
+        .login-header h2 {
+            font-size: 1.75rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .login-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .remember-forgot {
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="split-container">
+    <div class="brand-side">
+        <div class="grid-pattern"></div>
+
+        <div class="brand-content">
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div>STUDENT<span style="color: var(--accent);">EDU</span></div>
+            </div>
+
+            <h1 class="brand-headline">Modern Admin<br />Control Center.</h1>
+
+            <p class="brand-subline">
+                Unified management for the next generation of academic excellence.
+                Securely manage students, schedules, and analytics in one place.
+            </p>
+
+            <div class="feature-badges">
+                <div class="badge-item">
+                    <i class="fas fa-lock"></i>
+                    <span>Secure Access</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fas fa-bolt"></i>
+                    <span>Lightning Fast</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Real-time Analytics</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            <div>&copy; 2026 StudentEdu Enterprise. All rights reserved.</div>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Support</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-side">
+        <div class="form-wrapper">
+            <div class="login-header">
+                <h2>Welcome Back</h2>
+                <p>Enter your credentials to access the admin portal</p>
+            </div>
+
+            <form asp-action="Login" method="post" autocomplete="off" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <input type="email"
+                               name="email"
+                               class="input-field"
+                               placeholder="admin@studentedu.com"
+                               required
+                               autofocus />
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrapper pass-container">
+                        <input type="password"
+                               name="password"
+                               id="passwordField"
+                               class="input-field"
+                               placeholder="Enter your password"
+                               required />
+                        <i class="fas fa-lock input-icon"></i>
+                        <span class="eye-btn" id="togglePassword">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="remember-forgot">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert text-danger border-0 p-3 mb-4 rounded-3">
+                        <i class="fas fa-circle-exclamation me-2"></i> @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span>Sign In to Portal</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <div class="divider">or</div>
+
+                <div class="text-center">
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">
+                        Need help? <a href="#" class="forgot-link">Contact Support</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#passwordField');
+        const eyeIcon = document.querySelector('#eyeIcon');
+
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+
+        const loginForm = document.querySelector('#loginForm');
+        const submitBtn = document.querySelector('#submitBtn');
+
+        loginForm.addEventListener('submit', function(e) {
+            submitBtn.classList.add('loading');
+            const icon = submitBtn.querySelector('i');
+            icon.classList.remove('fa-arrow-right');
+            icon.classList.add('fa-spinner');
+        });
+
+
+        const inputs = document.querySelectorAll('.input-field');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.01)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+
+
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    </script>
+}

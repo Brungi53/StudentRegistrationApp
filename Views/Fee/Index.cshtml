@@ -1,0 +1,114 @@
+﻿@model IEnumerable<dynamic>
+
+<div class="container mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Update Subject Fees</h4>
+        </div>
+        <div class="card-body bg-light p-4">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form id="feeForm" asp-controller="Fee" asp-action="UpdateFee" method="post" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Select Subject</label>
+                    <select name="subjectId" id="subjectDropdown" class="form-select form-select-lg" required onchange="updateAmountField()">
+                        <option value="" selected disabled>-- Choose a Subject --</option>
+                        @foreach (var item in Model)
+                         {
+                            <option value="@item.Id" data-amount="@item.Amount">@item.SubjectName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Fee Amount (₹)</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-white">₹</span>
+                        @* Added min, max, and oninput logic *@
+                        <input type="number"
+                               name="amount"
+                               id="amountInput"
+                               class="form-control"
+                               placeholder="0000"
+                               min="1000"
+                               max="9999"
+                               oninput="if(this.value.length > 4) this.value = this.value.slice(0,4);"
+                               required />
+                    </div>
+
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-save me-1"></i> Update
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <h5 class="text-secondary"><i class="fas fa-list me-2"></i>Quick Preview</h5>
+        <table class="table table-sm table-bordered bg-white shadow-sm mt-2">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Subject</th>
+                    <th>Current Fee</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SubjectName</td>
+                        <td class="fw-bold text-primary">₹ @item.Amount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateAmountField() {
+            var dropdown = document.getElementById("subjectDropdown");
+            var selectedOption = dropdown.options[dropdown.selectedIndex];
+            var amount = selectedOption.getAttribute("data-amount");
+
+            document.getElementById("amountInput").value = amount;
+        }
+
+        
+        document.getElementById("feeForm").onsubmit = function (e) {
+            var amount = document.getElementById("amountInput").value;
+
+            if (amount < 1000 || amount > 9999) {
+                e.preventDefault(); 
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Amount',
+                    text: 'Please enter a 4-digit amount between 1000 and 9999.'
+                });
+                return false;
+            }
+        };
+    </script>
+}

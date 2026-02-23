@@ -1,0 +1,18 @@
+
+-----------------------------------------------------------
+Timestamp: 11-02-2026 10:48:28
+Message  : Unauthorized file upload attempt: localhost_7123_HallTicket_GenerateTicket.pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile)
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 11-02-2026 10:50:35
+Message  : Unauthorized file upload attempt: Mira_Nair_Profile.pdf. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile)
+-----------------------------------------------------------
+
+-----------------------------------------------------------
+Timestamp: 11-02-2026 10:52:01
+Message  : Unauthorized file upload attempt: photo-1529778873920-4da4926a72c2.avif. Only PNG, JPEG, and MPEG are allowed.
+StackTrace:    at StudentRegistrationApp.Controllers.AssignmentController.AssignmentUpload(Int32 studentId, IFormFile assignmentFile)
+-----------------------------------------------------------

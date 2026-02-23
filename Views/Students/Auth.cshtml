@@ -1,0 +1,396 @@
+﻿@model StudentRegistrationApp.Models.StudentAccount
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    body {
+        background: #f3f4f6;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Realistic Shadow & Card */
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .main-card {
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        background: var(--glass-bg);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Sidebar info area */
+    .auth-sidebar {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    /* Realistic Inputs */
+    .form-floating > .form-control {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+    }
+
+        .form-floating > .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+    /* Professional Tabs */
+    .auth-nav {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 6px;
+        margin-bottom: 2rem;
+    }
+
+        .auth-nav .nav-link {
+            border-radius: 10px;
+            color: #6b7280;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .auth-nav .nav-link.active {
+                background: white !important;
+                color: #1e3a8a !important;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            }
+
+    /* Captcha Realistic look */
+    .captcha-well {
+        background: #111827;
+        color: #34d399; /* Terminal green */
+        font-family: 'Monaco', 'Consolas', monospace;
+        letter-spacing: 6px;
+        padding: 12px;
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .captcha-well::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 3px);
+        }
+
+    .btn-auth {
+        background: #1e3a8a;
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border: none;
+    }
+
+        .btn-auth:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container auth-container">
+    <div class="row w-100 g-0 main-card">
+        <div class="col-lg-5 auth-sidebar d-none d-lg-flex">
+            <h2 class="fw-bold mb-4">Student Portal Access</h2>
+            <div class="d-flex align-items-start mb-4">
+                <div class="bg-white bg-opacity-20 p-3 rounded-3 me-3">
+                    <i class="bi bi-shield-check fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1">Secure Authentication</h6>
+                    <p class="small opacity-75">Your data is protected with industrial-grade encryption and 2FA verification.</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-4">
+                <div class="bg-white bg-opacity-20 p-3 rounded-3 me-3">
+                    <i class="bi bi-lightning-charge fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1">Instant Activation</h6>
+                    <p class="small opacity-75">Register and get immediate access to your academic dashboard and results.</p>
+                </div>
+            </div>
+            <div class="mt-auto">
+                <p class="small opacity-50">© 2026 StudentEdu Management Systems</p>
+            </div>
+        </div>
+
+        <div class="col-lg-7 p-4 p-md-5">
+            <ul class="nav nav-pills nav-justified auth-nav" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginPane">Login</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#registerPane">Create Account</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="loginPane">
+                    <form id="loginForm">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6 form-floating">
+                                <input type="text" id="loginFullName" class="form-control" placeholder="John Doe" required />
+                                <label for="loginFullName" class="ms-2 text-muted">Full Name</label>
+                            </div>
+                            <div class="col-md-6 form-floating">
+                                <input type="text" id="loginMobile" name="Mobile" class="form-control" maxlength="10" placeholder="9876" oninput="this.value=this.value.replace(/[^0-9]/g,'');" required />
+                                <label for="loginMobile" class="ms-2 text-muted">Mobile Number</label>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" id="loginEmailField" name="Email" class="form-control" placeholder="name@example.com" required />
+                            <label for="loginEmailField" class="ms-2 text-muted">Email Address</label>
+                        </div>
+
+                        <div class="form-floating mb-3 position-relative">
+                            <input type="password" name="Password" id="loginPassword" class="form-control" placeholder="Password" required />
+                            <label for="loginPassword" class="ms-2 text-muted">Password</label>
+                            <button class="btn position-absolute end-0 top-50 translate-middle-y me-2 border-0" type="button" onclick="togglePassword('loginPassword', this)">
+                                <i class="bi bi-eye text-muted"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex justify-content-end mb-4">
+                            <a href="javascript:void(0)" onclick="openForgotModal()" class="text-decoration-none small fw-bold text-primary">Trouble signing in?</a>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded-3 border">
+                            <label class="small fw-bold text-muted mb-2 d-block">SECURITY VERIFICATION</label>
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div id="captchaCodeBox" class="captcha-well flex-grow-1 text-center fs-4">@ViewBag.CaptchaCode</div>
+                                <button type="button" class="btn btn-outline-secondary rounded-3" onclick="refreshCaptcha('login')"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <input type="text" id="loginCaptchaInput" class="form-control" placeholder="Type the code seen above" required />
+                        </div>
+
+                        <button type="submit" class="btn btn-auth w-100 shadow">SIGN INTO PORTAL</button>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade" id="registerPane">
+                    <form id="regForm">
+                        @Html.AntiForgeryToken()
+                        <div class="form-floating mb-3">
+                            <input type="text" id="fullName" class="form-control" placeholder="Name" required />
+                            <label class="ms-2">Full Name</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" id="mobile" class="form-control" maxlength="10" placeholder="Mobile" required />
+                            <label class="ms-2">Mobile Number</label>
+                        </div>
+                        <div class="input-group mb-3">
+                            <div class="form-floating flex-grow-1">
+                                <input type="email" id="regEmail" class="form-control" placeholder="Email" style="border-top-right-radius: 0; border-bottom-right-radius: 0;" required />
+                                <label class="ms-2">Email Address</label>
+                            </div>
+                            <button type="button" class="btn btn-primary px-4" id="btnVerifyEmail" onclick="triggerRegisterOTP()">Verify</button>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6 form-floating">
+                                <input type="password" id="password" class="form-control" placeholder="Pass" required />
+                                <label class="ms-2">Password</label>
+                            </div>
+                            <div class="col-md-6 form-floating">
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm" required />
+                                <label class="ms-2">Confirm</label>
+                            </div>
+                        </div>
+                        <button type="submit" id="btnSubmit" class="btn btn-auth w-100 shadow" disabled>CREATE OFFICIAL ACCOUNT</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="forgotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-body p-4">
+                <h5 class="fw-bold mb-3">Account Recovery</h5>
+                <p class="text-muted small mb-4">Enter your email and the OTP sent to your inbox to reset your password.</p>
+                <div class="input-group mb-3">
+                    <input type="email" id="forgotEmailInput" class="form-control bg-light" readonly />
+                    <button type="button" class="btn btn-dark" id="btnForgotGetOTP" onclick="triggerForgotOTP()">Send OTP</button>
+                </div>
+                <div class="mb-3">
+                    <div id="forgotCaptchaBox" class="captcha-well mb-2 text-center fs-5">@ViewBag.CaptchaCode</div>
+                    <input type="text" id="forgotCaptchaInput" class="form-control" placeholder="Enter Captcha" />
+                </div>
+                <input type="text" id="forgotOtpInput" class="form-control mb-3 text-center fw-bold fs-4" placeholder="Enter 6-Digit OTP" />
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><input type="password" id="newPassword" class="form-control" placeholder="New Password"></div>
+                    <div class="col-6"><input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm Password"></div>
+                </div>
+                <button class="btn btn-auth w-100" onclick="resetPasswordLogic()">UPDATE CREDENTIALS</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        let generatedOtp = "";
+        const AUTH_PATH = "/Auth";
+
+        // 1. CAPTCHA Refresh Logic
+        function refreshCaptcha(type) {
+            $.get(`${AUTH_PATH}/RefreshCaptcha`, function(code) {
+                if(type === 'login') $("#captchaCodeBox").text(code);
+                else $("#forgotCaptchaBox").text(code);
+            });
+        }
+
+        // 2. Login Logic (Dapper Style)
+        $("#loginForm").submit(function (e) {
+            e.preventDefault();
+
+            const loginData = {
+                FullName: $("#loginFullName").val().trim(),
+                Mobile: $("#loginMobile").val().trim(),
+                Email: $("#loginEmailField").val().trim(),
+                Password: $("#loginPassword").val(),
+                CaptchaInput: $("#loginCaptchaInput").val().trim()
+            };
+
+            $.ajax({
+                url: `${AUTH_PATH}/PostLogin`,
+                type: 'POST',
+                contentType: 'application/json', // Critical for Dapper/FromBody
+                data: JSON.stringify(loginData),
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Identity Verified',
+                            text: 'Redirecting to your workspace...',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => window.location.href = '/Students/Dashboard');
+                    } else {
+                        if (res.needsPasswordReset) {
+                            // Pre-fill the email for the user in the recovery modal
+                            $("#forgotEmailInput").val(loginData.Email);
+                            Swal.fire({
+                                title: 'Security Notice',
+                                text: res.message,
+                                icon: 'info',
+                                confirmButtonText: 'Reset Now'
+                            }).then(() => openForgotModal());
+                        } else {
+                            Swal.fire('Access Denied', res.message || 'Check your credentials', 'error');
+                            refreshCaptcha('login');
+                        }
+                    }
+                }
+            });
+        });
+
+        // 3. Password Visibility Toggle
+        function togglePassword(id, btn) {
+            const x = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (x.type === "password") {
+                x.type = "text";
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                x.type = "password";
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+
+        // 4. Modal Helper
+        function openForgotModal() {
+            var myModal = new bootstrap.Modal(document.getElementById('forgotModal'));
+            myModal.show();
+            refreshCaptcha('forgot');
+        }
+
+        // 5. Register Logic
+        $("#regForm").submit(function (e) {
+            e.preventDefault();
+            const data = {
+                FullName: $("#fullName").val(),
+                MobileNumber: $("#mobile").val(),
+                Email: $("#regEmail").val(),
+                Password: $("#password").val()
+            };
+            $.ajax({
+                url: `${AUTH_PATH}/PostRegister`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire('Registered', 'Your account is pending approval.', 'success')
+                            .then(() => location.reload());
+                    } else {
+                        Swal.fire('Error', res.message, 'error');
+                    }
+                }
+            });
+        });
+                $(document).ready(function () {
+            let generatedOtp = ""; // To store the OTP temporarily
+
+            $("#verifyBtn").click(function () {
+                const email = $("#emailInput").val();
+
+                if (!email) {
+                    Swal.fire('Error', 'Please enter an email address first.', 'error');
+                    return;
+                }
+
+                // Show loading state
+                $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+
+                $.ajax({
+                    url: '/Auth/SendOTP',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ email: email }),
+                    success: function (response) {
+                        if (response.success) {
+                            generatedOtp = response.otp; // Store the OTP
+                            Swal.fire('Sent!', 'OTP has been sent to your email.', 'success');
+
+                            // Show OTP input field (if you have one) or enable registration
+                            $("#otpInputSection").fadeIn();
+                            $("#verifyBtn").text('Resend OTP').prop('disabled', false);
+                        } else {
+                            Swal.fire('Failed', 'Error: ' + response.message, 'error');
+                            $("#verifyBtn").text('Verify').prop('disabled', false);
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'Could not reach the server.', 'error');
+                        $("#verifyBtn").text('Verify').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

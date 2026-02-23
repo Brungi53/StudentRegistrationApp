@@ -1,0 +1,473 @@
+﻿@* Views/Placement/AdminIndex.cshtml *@
+@{
+    ViewData["Title"] = "Placement Companies";
+    var companies = ViewBag.Companies as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<style>
+    .admin-hero {
+        background: linear-gradient(135deg, #0f172a, #1e3a5f);
+        border-radius: 18px;
+        padding: 1.8rem 2.2rem;
+        color: white;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        border-radius: 16px;
+        padding: 1.4rem 1.6rem;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+        .stat-card .stat-val {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card .stat-lbl {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 4px;
+        }
+
+    .card-total {
+        background: linear-gradient(135deg,#eff6ff,#dbeafe);
+    }
+
+    .card-tier1 {
+        background: linear-gradient(135deg,#ecfdf5,#d1fae5);
+    }
+
+    .card-tier2 {
+        background: linear-gradient(135deg,#fffbeb,#fef3c7);
+    }
+
+    .card-tier3 {
+        background: linear-gradient(135deg,#f5f3ff,#ede9fe);
+    }
+
+    .val-total {
+        color: #2563eb;
+    }
+
+    .val-tier1 {
+        color: #059669;
+    }
+
+    .val-tier2 {
+        color: #d97706;
+    }
+
+    .val-tier3 {
+        color: #7c3aed;
+    }
+
+    .add-card {
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 1.8rem;
+        background: #f8fafc;
+        transition: border-color 0.2s;
+    }
+
+        .add-card:hover {
+            border-color: #0ea5e9;
+        }
+
+    .table-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .table thead th {
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px 16px;
+        border: none;
+        font-weight: 600;
+    }
+
+    .table tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .badge-tier-1 {
+        background: #d1fae5;
+        color: #065f46;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-tier-2 {
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-tier-3 {
+        background: #ede9fe;
+        color: #3730a3;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    /* Edit panel */
+    .edit-panel {
+        display: none;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-top: 0.5rem;
+    }
+</style>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3">
+        <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* ── HERO ── *@
+<div class="admin-hero d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <span class="badge bg-warning text-dark mb-2 rounded-pill px-3">Admin Panel</span>
+        <h3 class="fw-bold mb-0"><i class="fas fa-briefcase me-2 text-info"></i> Placement Companies Master</h3>
+        <p class="mb-0 opacity-75 mt-1">Add and manage companies for campus placement drives</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-light rounded-pill px-4">
+        <i class="fas fa-arrow-left me-1"></i> Dashboard
+    </a>
+</div>
+
+@* ── STATS ── *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card card-total"><div class="stat-val val-total">@ViewBag.TotalCount</div><div class="stat-lbl">Total Companies</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-tier1"><div class="stat-val val-tier1">@ViewBag.Tier1Count</div><div class="stat-lbl">Tier 1 (75%+)</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-tier2"><div class="stat-val val-tier2">@ViewBag.Tier2Count</div><div class="stat-lbl">Tier 2 (60–74%)</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card card-tier3"><div class="stat-val val-tier3">@ViewBag.Tier3Count</div><div class="stat-lbl">Tier 3 (Below 60%)</div></div></div>
+</div>
+
+<div class="row g-4">
+
+    @* ── ADD FORM ── *@
+    <div class="col-lg-4">
+        <div class="add-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-plus-circle text-info me-2"></i> Add New Company</h6>
+
+            <div class="alert alert-light border mb-3 py-2 small">
+                <span class="tier-dot" style="width:9px;height:9px;border-radius:50%;background:#10b981;display:inline-block;margin-right:4px;"></span><strong>75</strong> = Tier 1 &nbsp;
+                <span class="tier-dot" style="width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block;margin-right:4px;"></span><strong>60</strong> = Tier 2 &nbsp;
+                <span class="tier-dot" style="width:9px;height:9px;border-radius:50%;background:#6366f1;display:inline-block;margin-right:4px;"></span><strong>0</strong> = Tier 3
+            </div>
+
+            <form asp-action="Create" asp-controller="Placement" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Company Name <span class="text-danger">*</span></label>
+                    <input type="text" name="companyName" class="form-control rounded-3"
+                           placeholder="e.g. Infosys Ltd." required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Industry <span class="text-danger">*</span></label>
+                    <select name="industry" class="form-select rounded-3" required>
+                        <option value="">-- Select Industry --</option>
+                        <option>IT / Software</option>
+                        <option>Banking / Finance</option>
+                        <option>Manufacturing</option>
+                        <option>Healthcare</option>
+                        <option>E-Commerce</option>
+                        <option>Consulting</option>
+                        <option>Telecom</option>
+                        <option>Education</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Location <span class="text-danger">*</span></label>
+                    <input type="text" name="location" class="form-control rounded-3"
+                           placeholder="e.g. Bangalore, Chennai" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">
+                        Minimum % Required <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="minPercentage" class="form-control rounded-3"
+                           placeholder="e.g. 75, 60 or 0" min="0" max="100" step="0.01" required />
+                    <div class="form-text">Enter 75 → Tier 1 | 60 → Tier 2 | 0 → Tier 3 (all students)</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Package (LPA)</label>
+                    <input type="text" name="packageLPA" class="form-control rounded-3"
+                           placeholder="e.g. 6–8 LPA" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Description / Requirements</label>
+                    <textarea name="description" class="form-control rounded-3" rows="2"
+                              placeholder="Brief about the company or job requirements..."></textarea>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="isActive" value="true" class="form-check-input" id="chkActive" checked />
+                    <label class="form-check-label small fw-semibold" for="chkActive">Active (visible to students)</label>
+                </div>
+
+                <button type="submit" class="btn btn-info w-100 rounded-3 fw-bold text-white">
+                    <i class="fas fa-plus me-1"></i> Add Company
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @* ── TABLE ── *@
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">All Companies</h6>
+            <input type="text" id="searchBox" class="form-control form-control-sm w-auto rounded-pill"
+                   placeholder="Search..." style="min-width:200px;" />
+        </div>
+
+        <div class="table-wrap">
+            <table class="table table-hover mb-0" id="companyTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Company</th>
+                        <th>Industry</th>
+                        <th>Location</th>
+                        <th>Min %</th>
+                        <th>Tier</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!companies.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-5">
+                                <i class="fas fa-building" style="font-size:2.5rem;opacity:0.3;"></i>
+                                <p class="mt-2 mb-0">No companies added yet. Use the form to get started.</p>
+                            </td>
+                        </tr>
+                    }
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var c in companies)
+                    {
+                        double minPct = (double)c.MinPercentage;
+                        string tierBadge = minPct >= 75 ? "badge-tier-1" : minPct >= 60 ? "badge-tier-2" : "badge-tier-3";
+                        string tierText = minPct >= 75 ? "Tier 1" : minPct >= 60 ? "Tier 2" : "Tier 3";
+                        bool active = (bool)c.IsActive;
+                        <tr>
+                            <td class="text-muted small">@(i++)</td>
+                            <td>
+                                <div class="fw-semibold">@c.CompanyName</div>
+                                @if (!string.IsNullOrEmpty((string?)c.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(((string)c.Description).Length > 40
+                                                                        ? ((string)c.Description).Substring(0, 40) + "…"
+                                                                        : (string)c.Description)
+                            </small>
+                                                        }
+                            </td>
+                            <td class="text-muted small">@c.Industry</td>
+                            <td class="text-muted small">@c.Location</td>
+                            <td><strong class="text-info">@c.MinPercentage%</strong></td>
+                            <td><span class="@tierBadge">@tierText</span></td>
+                            <td class="small text-success fw-semibold">@(string.IsNullOrEmpty((string?)c.PackageLPA) ? "—" : (string)c.PackageLPA)</td>
+                            <td>
+                                @if (active)
+                                {
+                                    <span class="status-dot bg-success me-1"></span>
+                                    <small class="text-success fw-semibold">Active</small>
+                                }
+                                else
+                                {
+                                    <span class="status-dot bg-secondary me-1"></span>
+                                    <small class="text-muted">Inactive</small>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill me-1"
+                                        onclick="toggleEdit(@c.Id)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form asp-action="ToggleStatus" asp-controller="Placement"
+                                      asp-route-id="@c.Id" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill me-1"
+                                            title="@(active ? "Deactivate" : "Activate")">
+                                        <i class="fas @(active ? "fa-eye-slash" : "fa-eye")"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" asp-controller="Placement"
+                                      asp-route-id="@c.Id" method="post" style="display:inline;"
+                                      onsubmit="return deleteConfirm('@c.CompanyName', this)">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+
+                                @* Inline Edit Panel *@
+                                <div class="edit-panel text-start" id="edit-@c.Id">
+                                    <form asp-action="Edit" asp-controller="Placement" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-12">
+                                                <label class="form-label small fw-semibold mb-1">Company Name</label>
+                                                <input type="text" name="companyName" value="@c.CompanyName"
+                                                       class="form-control form-control-sm rounded-3" required />
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-semibold mb-1">Industry</label>
+                                                <select name="industry" class="form-select form-select-sm rounded-3">
+                                                    @foreach (var opt in new[] { "IT / Software", "Banking / Finance", "Manufacturing", "Healthcare", "E-Commerce", "Consulting", "Telecom", "Education", "Other" })
+                                                    {
+                                                        if ((string)c.Industry == opt)
+                                                        {
+                                                            <option selected="selected">@opt</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option>@opt</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small fw-semibold mb-1">Location</label>
+                                                <input type="text" name="location" value="@c.Location"
+                                                       class="form-control form-control-sm rounded-3" />
+                                            </div>
+                                            <div class="col-4">
+                                                <label class="form-label small fw-semibold mb-1">Min %</label>
+                                                <input type="number" name="minPercentage" value="@c.MinPercentage"
+                                                       class="form-control form-control-sm rounded-3"
+                                                       min="0" max="100" step="0.01" />
+                                            </div>
+                                            <div class="col-4">
+                                                <label class="form-label small fw-semibold mb-1">Package</label>
+                                                <input type="text" name="packageLPA" value="@c.PackageLPA"
+                                                       class="form-control form-control-sm rounded-3" />
+                                            </div>
+                                            <div class="col-4">
+                                                <label class="form-label small fw-semibold mb-1">Active</label>
+                                                <select name="isActive" class="form-select form-select-sm rounded-3">
+                                                    @if (active)
+                                                    {
+                                                        <option value="true" selected="selected">Yes</option>
+                                                        <option value="false">No</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="true">Yes</option>
+                                                        <option value="false" selected="selected">No</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label small fw-semibold mb-1">Description</label>
+                                                <textarea name="description" class="form-control form-control-sm rounded-3" rows="2">@c.Description</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
+                                                <i class="fas fa-save me-1"></i> Save
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                    onclick="toggleEdit(@c.Id)">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search
+        document.getElementById('searchBox').addEventListener('keyup', function () {
+            const val = this.value.toLowerCase();
+            document.querySelectorAll('#companyTable tbody tr').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+            });
+        });
+
+        // Toggle inline edit panel
+        function toggleEdit(id) {
+            const panel = document.getElementById('edit-' + id);
+            panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Delete confirm
+        function deleteConfirm(name, form) {
+            Swal.fire({
+                title: 'Remove Company?',
+                html: `Are you sure you want to remove <strong>${name}</strong>?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'Yes, Remove',
+                cancelButtonText: 'Cancel'
+            }).then(result => { if (result.isConfirmed) form.submit(); });
+            return false;
+        }
+    </script>
+}

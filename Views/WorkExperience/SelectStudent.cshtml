@@ -1,0 +1,15 @@
+﻿@model IEnumerable<StudentRegistrationApp.Models.StudentRegistrationModel>
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Select a Student to Enter Work Experience</h2>
+    <div class="list-group shadow-sm">
+        @foreach (var student in Model)
+        {
+            <a asp-action="Index" asp-route-studentId="@student.Id"
+               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><strong>@student.FirstName @student.LastName</strong> (@student.Email)</span>
+                <span class="badge bg-primary rounded-pill">Enter &rarr;</span>
+            </a>
+        }
+    </div>
+</div>
